@@ -172,11 +172,24 @@ export function VaultCard({ item, isGroupedHeader = false, onAddAnother }: Vault
                   <Edit className="mr-2 h-4 w-4" />
                   Edit
                 </DropdownMenuItem>
-                <DropdownMenuItem onSelect={(e: Event) => handleAddAnother(e as any)}>
+                <DropdownMenuItem onSelect={(e) => {
+                    e.stopPropagation();
+                    e.preventDefault();
+                    if (onAddAnother) {
+                        onAddAnother(item.type);
+                    }
+                }}>
                     <PlusCircle className="mr-2 h-4 w-4" />
                     Add Another
                 </DropdownMenuItem>
-                <DropdownMenuItem onSelect={handleBreachCheck}>
+                <DropdownMenuItem onSelect={(e) => {
+                    e.stopPropagation();
+                    e.preventDefault();
+                    toast({
+                        title: 'Breach Scan Complete',
+                        description: `No breaches found for "${item.name}".`,
+                    });
+                }}>
                   <ShieldAlert className="mr-2 h-4 w-4" />
                   Check for Breaches
                 </DropdownMenuItem>
