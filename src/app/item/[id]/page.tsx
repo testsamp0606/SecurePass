@@ -4,13 +4,22 @@ import { useParams } from 'next/navigation';
 import { vaultItems, iconMap } from '@/lib/data';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { ArrowLeft, Edit, Trash2 } from 'lucide-react';
+import { ArrowLeft, Edit, Trash2, Eye, EyeOff, Copy } from 'lucide-react';
 import Link from 'next/link';
+import { useState } from 'react';
+import { useToast } from '@/hooks/use-toast';
+import { Input } from '@/components/ui/input';
 
 export default function ItemDetailPage() {
   const params = useParams();
   const id = params.id as string;
   const item = vaultItems.find((i) => i.id === id);
+  const [visibility, setVisibility] = useState({
+    password: false,
+    apiKey: false,
+    cvv: false,
+  });
+  const { toast } = useToast();
 
   if (!item) {
     return (
@@ -27,6 +36,50 @@ export default function ItemDetailPage() {
     );
   }
 
+  const toggleVisibility = (field: keyof typeof visibility) => {
+    setVisibility(prev => ({ ...prev, [field]: !prev[field] }));
+  };
+
+  const handleCopy = (value: string | undefined, fieldName: string) => {
+    if (!value) return;
+    navigator.clipboard.writeText(value);
+    toast({
+      title: 'Copied to clipboard!',
+      description: `${fieldName} has been copied to your clipboard.`,
+    });
+  };
+
+  const renderSensitiveField = (
+    label: string, 
+    value: string | undefined, 
+    field: keyof typeof visibility
+  ) => {
+    if (!value) return null;
+    const isVisible = visibility[field];
+    return (
+      <div className="flex items-center gap-2">
+        <strong className="w-24">{label}:</strong>
+        <div className="relative flex-grow">
+           <Input
+            type={isVisible ? 'text' : 'password'}
+            value={value}
+            readOnly
+            className="pr-20"
+          />
+          <div className="absolute inset-y-0 right-0 flex items-center pr-2">
+            <Button variant="ghost" size="icon" onClick={() => toggleVisibility(field)}>
+              {isVisible ? <EyeOff /> : <Eye />}
+            </Button>
+            <Button variant="ghost" size="icon" onClick={() => handleCopy(value, label)}>
+              <Copy />
+            </Button>
+          </div>
+        </div>
+      </div>
+    );
+  };
+
+
   const Icon = iconMap[item.icon];
 
   const renderDetails = () => {
@@ -35,7 +88,7 @@ export default function ItemDetailPage() {
         return (
           <>
             <p><strong>Username:</strong> {item.user}</p>
-            <p><strong>Password:</strong> ********</p>
+            {renderSensitiveField('Password', item.password, 'password')}
           </>
         );
       case 'Credit Card':
@@ -43,21 +96,21 @@ export default function ItemDetailPage() {
           <>
             <p><strong>Card Number:</strong> {item.cardNumber}</p>
             <p><strong>Expiry:</strong> {item.cardExpiry}</p>
-            <p><strong>CVV:</strong> ***</p>
+            {renderSensitiveField('CVV', item.cardCvv, 'cvv')}
           </>
         );
       case 'API Key':
         return (
           <>
             {item.user && <p><strong>Username:</strong> {item.user}</p>}
-            <p><strong>API Key:</strong> {item.apiKey}</p>
+            {renderSensitiveField('API Key', item.apiKey, 'apiKey')}
           </>
         );
       case 'Database':
         return (
           <>
             <p><strong>Username:</strong> {item.user}</p>
-            <p><strong>Password:</strong> ********</p>
+            {renderSensitiveField('Password', item.password, 'password')}
             <p><strong>Host:</strong> {item.dbHost}</p>
           </>
         );
