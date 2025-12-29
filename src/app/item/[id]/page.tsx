@@ -8,7 +8,7 @@ import { ArrowLeft, Edit, Trash2, Eye, EyeOff, Copy } from 'lucide-react';
 import Link from 'next/link';
 import { useState } from 'react';
 import { useToast } from '@/hooks/use-toast';
-import { Input } from '@/components/ui/input';
+import { Separator } from '@/components/ui/separator';
 
 export default function ItemDetailPage() {
   const params = useParams();
@@ -49,31 +49,36 @@ export default function ItemDetailPage() {
     });
   };
 
-  const renderSensitiveField = (
-    label: string, 
-    value: string | undefined, 
-    field: keyof typeof visibility
-  ) => {
+  const DetailField = ({
+    label,
+    value,
+    isSensitive = false,
+    field,
+  }: {
+    label: string;
+    value: string | undefined;
+    isSensitive?: boolean;
+    field?: keyof typeof visibility;
+  }) => {
     if (!value) return null;
-    const isVisible = visibility[field];
+
+    const isVisible = field ? visibility[field] : false;
+
     return (
-      <div className="flex items-center gap-2">
-        <strong className="w-24">{label}:</strong>
-        <div className="relative flex-grow">
-           <Input
-            type={isVisible ? 'text' : 'password'}
-            value={value}
-            readOnly
-            className="pr-20"
-          />
-          <div className="absolute inset-y-0 right-0 flex items-center pr-2">
-            <Button variant="ghost" size="icon" onClick={() => toggleVisibility(field)}>
-              {isVisible ? <EyeOff /> : <Eye />}
+      <div className="flex items-center justify-between py-3">
+        <span className="text-sm font-medium text-muted-foreground">{label}</span>
+        <div className="flex items-center gap-2">
+            <span className="font-mono text-sm">
+                {isSensitive ? (isVisible ? value : '•'.repeat(value.length)) : value}
+            </span>
+            {isSensitive && field && (
+                <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => toggleVisibility(field)}>
+                    {isVisible ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                </Button>
+            )}
+            <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => handleCopy(value, label)}>
+                <Copy className="h-4 w-4" />
             </Button>
-            <Button variant="ghost" size="icon" onClick={() => handleCopy(value, label)}>
-              <Copy />
-            </Button>
-          </div>
         </div>
       </div>
     );
@@ -87,41 +92,51 @@ export default function ItemDetailPage() {
       case 'Password':
         return (
           <>
-            <p><strong>Username:</strong> {item.user}</p>
-            {renderSensitiveField('Password', item.password, 'password')}
+            <DetailField label="Username" value={item.user} />
+            <Separator />
+            <DetailField label="Password" value={item.password} isSensitive field="password" />
           </>
         );
       case 'Credit Card':
         return (
           <>
-            <p><strong>Card Number:</strong> {item.cardNumber}</p>
-            <p><strong>Expiry:</strong> {item.cardExpiry}</p>
-            {renderSensitiveField('CVV', item.cardCvv, 'cvv')}
+            <DetailField label="Card Number" value={item.cardNumber} />
+            <Separator />
+            <DetailField label="Expiry" value={item.cardExpiry} />
+            <Separator />
+            <DetailField label="CVV" value={item.cardCvv} isSensitive field="cvv" />
           </>
         );
       case 'API Key':
         return (
           <>
-            {item.user && <p><strong>Username:</strong> {item.user}</p>}
-            {renderSensitiveField('API Key', item.apiKey, 'apiKey')}
+            {item.user && <><DetailField label="Username" value={item.user} /><Separator /></>}
+            <DetailField label="API Key" value={item.apiKey} isSensitive field="apiKey" />
           </>
         );
       case 'Database':
         return (
           <>
-            <p><strong>Username:</strong> {item.user}</p>
-            {renderSensitiveField('Password', item.password, 'password')}
-            <p><strong>Host:</strong> {item.dbHost}</p>
+            <DetailField label="Username" value={item.user} />
+            <Separator />
+            <DetailField label="Password" value={item.password} isSensitive field="password" />
+            <Separator />
+            <DetailField label="Host" value={item.dbHost} />
           </>
         );
       case 'Secure Note':
         return (
-          <div className="prose dark:prose-invert">
-            <pre className="whitespace-pre-wrap">{item.note}</pre>
+          <div className="prose dark:prose-invert py-4">
+             <div className="flex justify-between items-start">
+              <pre className="whitespace-pre-wrap m-0 p-0 bg-transparent">{item.note}</pre>
+              <Button variant="ghost" size="icon" className="h-8 w-8 -mt-2" onClick={() => handleCopy(item.note, 'Note')}>
+                  <Copy className="h-4 w-4" />
+              </Button>
+            </div>
           </div>
         );
       case 'Secret File':
-        return <p><strong>File Name:</strong> {item.user}</p>;
+        return <DetailField label="File Name" value={item.user} />;
       default:
         return null;
     }
@@ -157,7 +172,7 @@ export default function ItemDetailPage() {
                 </Button>
             </div>
         </CardHeader>
-        <CardContent className="space-y-4 text-sm">
+        <CardContent className="space-y-0 text-sm px-6 pt-2">
           {renderDetails()}
         </CardContent>
       </Card>
