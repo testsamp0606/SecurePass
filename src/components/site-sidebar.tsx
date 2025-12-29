@@ -52,7 +52,7 @@ export function SiteSidebar() {
   ];
 
   return (
-    <Sidebar>
+    <Sidebar collapsible="icon">
       <SidebarHeader>
         <div className="flex items-center gap-2">
           <Shield className="h-8 w-8 text-primary" />
