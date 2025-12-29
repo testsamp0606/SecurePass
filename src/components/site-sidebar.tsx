@@ -66,7 +66,7 @@ export function SiteSidebar() {
                 <SidebarMenuButton
                   isActive={pathname === item.href}
                   tooltip={item.label}
-                  className="group-data-[collapsible=icon]:justify-center"
+                  className="w-full justify-start group-data-[collapsible=icon]:justify-center"
                 >
                   <item.icon />
                   <span className="group-data-[collapsible=icon]:hidden">{item.label}</span>
@@ -85,7 +85,7 @@ export function SiteSidebar() {
                   <SidebarMenuButton
                     isActive={pathname === item.href}
                     tooltip={item.label}
-                    className="group-data-[collapsible=icon]:justify-center"
+                    className="w-full justify-start group-data-[collapsible=icon]:justify-center"
                   >
                     <item.icon />
                     <span className="group-data-[collapsible=icon]:hidden">{item.label}</span>
@@ -100,13 +100,13 @@ export function SiteSidebar() {
           <SidebarGroupLabel>Team Vaults</SidebarGroupLabel>
           <SidebarMenu>
             <SidebarMenuItem>
-              <SidebarMenuButton tooltip="Engineering" className="group-data-[collapsible=icon]:justify-center">
+              <SidebarMenuButton tooltip="Engineering" className="w-full justify-start group-data-[collapsible=icon]:justify-center">
                 <Lock />
                 <span className="group-data-[collapsible=icon]:hidden">Engineering</span>
               </SidebarMenuButton>
             </SidebarMenuItem>
             <SidebarMenuItem>
-              <SidebarMenuButton tooltip="Marketing" className="group-data-[collapsible=icon]:justify-center">
+              <SidebarMenuButton tooltip="Marketing" className="w-full justify-start group-data-[collapsible=icon]:justify-center">
                 <Lock />
                 <span className="group-data-[collapsible=icon]:hidden">Marketing</span>
               </SidebarMenuButton>
@@ -118,7 +118,7 @@ export function SiteSidebar() {
         <SidebarMenu>
             <SidebarMenuItem>
                 <Link href="#" passHref>
-                    <SidebarMenuButton tooltip="Settings" className="group-data-[collapsible=icon]:justify-center">
+                    <SidebarMenuButton tooltip="Settings" className="w-full justify-start group-data-[collapsible=icon]:justify-center">
                         <Cog />
                         <span className="group-data-[collapsible=icon]:hidden">Settings</span>
                     </SidebarMenuButton>
