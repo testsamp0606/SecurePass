@@ -19,7 +19,7 @@ export default function CategoryPage() {
   const [items, setItems] = useState<VaultItem[]>(vaultItems);
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const params = useParams();
-  const type = decodeURIComponent(params.type as string);
+  const type = decodeURIComponent(params.type as string) as VaultItem['type'];
 
   const filteredItems = items.filter(
     (item) => item.type === type
@@ -42,7 +42,7 @@ export default function CategoryPage() {
         </h1>
         <Button onClick={() => setIsDialogOpen(true)}>
           <PlusCircle className="mr-2 h-4 w-4" />
-          Add New Credential
+          Add New {type}
         </Button>
       </div>
       <Card>
@@ -66,6 +66,7 @@ export default function CategoryPage() {
         isOpen={isDialogOpen}
         onOpenChange={setIsDialogOpen}
         onAddCredential={handleAddCredential}
+        defaultType={type}
       />
     </div>
   );

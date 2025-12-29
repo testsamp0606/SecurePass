@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import {
   Dialog,
   DialogContent,
@@ -27,15 +27,17 @@ interface NewCredentialDialogProps {
   isOpen: boolean;
   onOpenChange: (isOpen: boolean) => void;
   onAddCredential: (item: Omit<VaultItem, 'id' | 'lastModified'>) => void;
+  defaultType?: VaultItem['type'];
 }
 
 export function NewCredentialDialog({
   isOpen,
   onOpenChange,
   onAddCredential,
+  defaultType = 'Password',
 }: NewCredentialDialogProps) {
   const [name, setName] = useState('');
-  const [type, setType] = useState<VaultItem['type']>('Password');
+  const [type, setType] = useState<VaultItem['type']>(defaultType);
   const [user, setUser] = useState('');
   const [password, setPassword] = useState('');
   const [icon, setIcon] = useState<keyof typeof iconMap>('KeyRound');
@@ -47,10 +49,16 @@ export function NewCredentialDialog({
   const [cardCvv, setCardCvv] = useState('');
   const [fileName, setFileName] = useState('');
 
+  useEffect(() => {
+    if (isOpen) {
+        setType(defaultType);
+    }
+  }, [isOpen, defaultType]);
+
 
   const resetForm = () => {
     setName('');
-    setType('Password');
+    setType(defaultType);
     setUser('');
     setPassword('');
     setIcon('KeyRound');
@@ -82,10 +90,10 @@ export function NewCredentialDialog({
         credentialData = { ...credentialData, note, user: '' };
         break;
       case 'API Key':
-        credentialData = { ...credentialData, apiKey };
+        credentialData = { ...credentialData, apiKey, password };
         break;
       case 'Database':
-        credentialData = { ...credentialData, dbHost };
+        credentialData = { ...credentialData, dbHost, password };
         break;
       case 'Credit Card':
         credentialData = { ...credentialData, user: name, cardNumber, cardExpiry, cardCvv };
