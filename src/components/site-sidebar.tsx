@@ -56,7 +56,7 @@ export function SiteSidebar() {
       <SidebarHeader>
         <div className="flex items-center gap-2">
           <Shield className="h-8 w-8 text-primary" />
-          <h2 className="font-headline text-2xl font-bold">SecurePass</h2>
+          <h2 className="font-headline text-2xl font-bold group-data-[collapsible=icon]:hidden">SecurePass</h2>
         </div>
       </SidebarHeader>
       <SidebarContent>
