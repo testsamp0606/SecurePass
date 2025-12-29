@@ -10,6 +10,11 @@ import {
   Users,
   Lock,
   Cog,
+  KeyRound,
+  FileText,
+  CreditCard,
+  Code,
+  Database,
 } from 'lucide-react';
 
 import {
@@ -34,6 +39,14 @@ export function SiteSidebar() {
     { href: '/teams', label: 'Team Management', icon: Users },
     { href: '/audit-trail', label: 'Audit Trail', icon: History },
     { href: '/security-tools', label: 'Security Tools', icon: ShieldCheck },
+  ];
+  
+  const categoryItems = [
+    { href: '/category/Password', label: 'Passwords', icon: KeyRound },
+    { href: '/category/Secure Note', label: 'Secure Notes', icon: FileText },
+    { href: '/category/Credit Card', label: 'Credit Cards', icon: CreditCard },
+    { href: '/category/API Key', label: 'API Keys', icon: Code },
+    { href: '/category/Database', label: 'Databases', icon: Database },
   ];
 
   return (
@@ -60,6 +73,25 @@ export function SiteSidebar() {
             </SidebarMenuItem>
           ))}
         </SidebarMenu>
+        <SidebarSeparator />
+         <SidebarGroup>
+          <SidebarGroupLabel>Categories</SidebarGroupLabel>
+          <SidebarMenu>
+            {categoryItems.map((item) => (
+              <SidebarMenuItem key={item.href}>
+                <Link href={item.href} passHref>
+                  <SidebarMenuButton
+                    isActive={pathname === item.href}
+                    tooltip={item.label}
+                  >
+                    <item.icon />
+                    <span>{item.label}</span>
+                  </SidebarMenuButton>
+                </Link>
+              </SidebarMenuItem>
+            ))}
+          </SidebarMenu>
+        </SidebarGroup>
         <SidebarSeparator />
         <SidebarGroup>
           <SidebarGroupLabel>Team Vaults</SidebarGroupLabel>
