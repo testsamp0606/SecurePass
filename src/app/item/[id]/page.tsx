@@ -92,8 +92,7 @@ export default function ItemDetailPage() {
       case 'Password':
         return (
           <>
-            <DetailField label="Username" value={item.user} />
-            <Separator />
+            {item.user && <><DetailField label="Username" value={item.user} /><Separator /></>}
             <DetailField label="Password" value={item.password} isSensitive field="password" />
           </>
         );
