@@ -45,6 +45,7 @@ export function NewCredentialDialog({
   const [cardNumber, setCardNumber] = useState('');
   const [cardExpiry, setCardExpiry] = useState('');
   const [cardCvv, setCardCvv] = useState('');
+  const [fileName, setFileName] = useState('');
 
 
   const resetForm = () => {
@@ -59,6 +60,7 @@ export function NewCredentialDialog({
     setCardNumber('');
     setCardExpiry('');
     setCardCvv('');
+    setFileName('');
   };
 
   const handleSubmit = (e: React.FormEvent) => {
@@ -87,6 +89,9 @@ export function NewCredentialDialog({
         break;
       case 'Credit Card':
         credentialData = { ...credentialData, user: name, cardNumber, cardExpiry, cardCvv };
+        break;
+      case 'Secret File':
+        credentialData = { ...credentialData, user: fileName, icon: 'File' };
         break;
     }
 
@@ -136,6 +141,7 @@ export function NewCredentialDialog({
                   <SelectItem value="Credit Card">Credit Card</SelectItem>
                   <SelectItem value="API Key">API Key</SelectItem>
                   <SelectItem value="Database">Database</SelectItem>
+                  <SelectItem value="Secret File">Secret File</SelectItem>
                 </SelectContent>
               </Select>
             </div>
@@ -244,6 +250,20 @@ export function NewCredentialDialog({
                   />
                 </div>
               </>
+            )}
+            
+            {type === 'Secret File' && (
+               <div className="grid grid-cols-4 items-center gap-4">
+                  <Label htmlFor="file" className="text-right">
+                    File
+                  </Label>
+                  <Input
+                    id="file"
+                    type="file"
+                    onChange={(e) => setFileName(e.target.files?.[0]?.name || '')}
+                    className="col-span-3"
+                  />
+                </div>
             )}
 
             {type === 'API Key' && (

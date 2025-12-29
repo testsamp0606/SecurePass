@@ -17,6 +17,7 @@ import {
   Building,
   Server,
   Cloud,
+  File,
 } from 'lucide-react';
 
 export const iconMap: { [key: string]: LucideIcon } = {
@@ -37,11 +38,12 @@ export const iconMap: { [key: string]: LucideIcon } = {
   Building,
   Server,
   Cloud,
+  File,
 };
 
 export type VaultItem = {
   id: string;
-  type: 'Password' | 'Secure Note' | 'Database' | 'API Key' | 'Credit Card';
+  type: 'Password' | 'Secure Note' | 'Database' | 'API Key' | 'Credit Card' | 'Secret File';
   name: string;
   user: string;
   lastModified: string;

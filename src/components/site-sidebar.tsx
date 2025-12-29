@@ -15,6 +15,7 @@ import {
   CreditCard,
   Code,
   Database,
+  File,
 } from 'lucide-react';
 
 import {
@@ -47,6 +48,7 @@ export function SiteSidebar() {
     { href: '/category/Credit Card', label: 'Credit Cards', icon: CreditCard },
     { href: '/category/API Key', label: 'API Keys', icon: Code },
     { href: '/category/Database', label: 'Databases', icon: Database },
+    { href: '/category/Secret File', label: 'Secret Files', icon: File },
   ];
 
   return (

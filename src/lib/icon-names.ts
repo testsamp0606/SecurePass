@@ -16,4 +16,5 @@ export const iconNames = [
   'Building',
   'Server',
   'Cloud',
+  'File',
 ] as const;

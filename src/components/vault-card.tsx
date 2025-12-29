@@ -81,6 +81,8 @@ export function VaultCard({ item }: VaultCardProps) {
         return item.cardNumber ? `Card ending in ${item.cardNumber.slice(-4)}` : 'No card number';
       case 'Secure Note':
         return item.note ? `${item.note.substring(0, 30)}...` : 'Empty note';
+      case 'Secret File':
+        return `File: ${item.user}`;
       default:
         return `Username: ${item.user}`;
     }
