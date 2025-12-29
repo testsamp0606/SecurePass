@@ -1,7 +1,7 @@
 'use client';
 
 import { useParams, useRouter } from 'next/navigation';
-import { vaultItems, iconMap } from '@/lib/data';
+import { vaultItems, iconMap, type VaultItem } from '@/lib/data';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { ArrowLeft, Edit, Trash2, Eye, EyeOff, Copy, Wifi } from 'lucide-react';
@@ -9,18 +9,32 @@ import Link from 'next/link';
 import { useState } from 'react';
 import { useToast } from '@/hooks/use-toast';
 import { Separator } from '@/components/ui/separator';
+import { NewCredentialDialog } from '@/components/new-credential-dialog';
 
 export default function ItemDetailPage() {
   const params = useParams();
   const router = useRouter();
   const id = params.id as string;
-  const item = vaultItems.find((i) => i.id === id);
+  
+  // This state management would ideally be in a global store (like Context or Zustand)
+  // For simplicity, we are managing a local version of items.
+  const [items, setItems] = useState<VaultItem[]>(vaultItems);
+  const item = items.find((i) => i.id === id);
+
   const [visibility, setVisibility] = useState({
     password: false,
     apiKey: false,
     cvv: false,
   });
+  const [isEditDialogOpen, setIsEditDialogOpen] = useState(false);
   const { toast } = useToast();
+  
+  const handleUpdateCredential = (updatedItem: VaultItem) => {
+    const newItems = items.map(i => i.id === updatedItem.id ? { ...i, ...updatedItem, lastModified: 'Just now' } : i);
+    setItems(newItems);
+    // Note: In a real app, this would also trigger a save to a persistent backend.
+    // For now, we are just updating the local state.
+  };
 
   if (!item) {
     return (
@@ -162,37 +176,45 @@ export default function ItemDetailPage() {
   };
 
   return (
-    <div className="flex flex-col gap-8">
-        <div className="flex items-center gap-4">
-             <Button variant="outline" size="icon" onClick={() => router.back()}>
-                <ArrowLeft className="h-4 w-4" />
-            </Button>
-            <h1 className="font-headline text-3xl font-bold tracking-tight">
-                {item.name}
-            </h1>
-        </div>
-      <Card>
-        <CardHeader className="flex flex-row items-start sm:items-center justify-between">
-            <div className='flex items-center gap-4'>
-                {Icon && <Icon className="h-8 w-8 text-accent" />}
-                <div>
-                    <CardTitle>{item.name}</CardTitle>
-                    <CardDescription>Type: {item.type} | Last Modified: {item.lastModified}</CardDescription>
-                </div>
-            </div>
-            <div className="flex gap-2 mt-4 sm:mt-0">
-                <Button variant="outline">
-                    <Edit className="mr-2 h-4 w-4" /> Edit
-                </Button>
-                 <Button variant="destructive">
-                    <Trash2 className="mr-2 h-4 w-4" /> Delete
-                </Button>
-            </div>
-        </CardHeader>
-        <CardContent className="space-y-4 text-sm px-6 pt-2 pb-6">
-          {renderDetails()}
-        </CardContent>
-      </Card>
-    </div>
+    <>
+      <div className="flex flex-col gap-8">
+          <div className="flex items-center gap-4">
+              <Button variant="outline" size="icon" onClick={() => router.back()}>
+                  <ArrowLeft className="h-4 w-4" />
+              </Button>
+              <h1 className="font-headline text-3xl font-bold tracking-tight">
+                  {item.name}
+              </h1>
+          </div>
+        <Card>
+          <CardHeader className="flex flex-row items-start sm:items-center justify-between">
+              <div className='flex items-center gap-4'>
+                  {Icon && <Icon className="h-8 w-8 text-accent" />}
+                  <div>
+                      <CardTitle>{item.name}</CardTitle>
+                      <CardDescription>Type: {item.type} | Last Modified: {item.lastModified}</CardDescription>
+                  </div>
+              </div>
+              <div className="flex gap-2 mt-4 sm:mt-0">
+                  <Button variant="outline" onClick={() => setIsEditDialogOpen(true)}>
+                      <Edit className="mr-2 h-4 w-4" /> Edit
+                  </Button>
+                  <Button variant="destructive">
+                      <Trash2 className="mr-2 h-4 w-4" /> Delete
+                  </Button>
+              </div>
+          </CardHeader>
+          <CardContent className="space-y-4 text-sm px-6 pt-2 pb-6">
+            {renderDetails()}
+          </CardContent>
+        </Card>
+      </div>
+      <NewCredentialDialog
+        isOpen={isEditDialogOpen}
+        onOpenChange={setIsEditDialogOpen}
+        onUpdateCredential={handleUpdateCredential}
+        itemToEdit={item}
+      />
+    </>
   );
 }

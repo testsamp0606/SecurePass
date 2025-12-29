@@ -33,6 +33,11 @@ export default function CategoryPage() {
     };
     setItems(prevItems => [newCredential, ...prevItems]);
   };
+  
+  const handleUpdateCredential = (updatedItem: VaultItem) => {
+    setItems(prevItems => prevItems.map(item => item.id === updatedItem.id ? { ...item, ...updatedItem, lastModified: 'Just now' } : item));
+  };
+
 
   return (
     <div className="flex flex-col gap-8">
@@ -66,6 +71,7 @@ export default function CategoryPage() {
         isOpen={isDialogOpen}
         onOpenChange={setIsDialogOpen}
         onAddCredential={handleAddCredential}
+        onUpdateCredential={handleUpdateCredential}
         defaultType={type}
       />
     </div>

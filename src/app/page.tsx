@@ -38,7 +38,7 @@ export default function DashboardPage() {
   const sharedItems = 3; // Placeholder
 
   const recentItems = [...items]
-    .sort((a, b) => new Date(a.lastModified).getTime() - new Date(b.lastModified).getTime())
+    .sort((a, b) => new Date(b.lastModified).getTime() - new Date(a.lastModified).getTime())
     .slice(0, 5);
 
   const handleAddCredential = (newItem: Omit<VaultItem, 'id' | 'lastModified'>) => {
@@ -49,6 +49,11 @@ export default function DashboardPage() {
     };
     setItems(prevItems => [newCredential, ...prevItems]);
   };
+  
+  const handleUpdateCredential = (updatedItem: VaultItem) => {
+    setItems(prevItems => prevItems.map(item => item.id === updatedItem.id ? { ...item, ...updatedItem, lastModified: 'Just now' } : item));
+  };
+
 
   return (
     <div className="flex flex-col gap-8">
@@ -145,6 +150,7 @@ export default function DashboardPage() {
         isOpen={isDialogOpen}
         onOpenChange={setIsDialogOpen}
         onAddCredential={handleAddCredential}
+        onUpdateCredential={handleUpdateCredential}
       />
     </div>
   );

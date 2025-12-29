@@ -26,7 +26,9 @@ import { Textarea } from './ui/textarea';
 interface NewCredentialDialogProps {
   isOpen: boolean;
   onOpenChange: (isOpen: boolean) => void;
-  onAddCredential: (item: Omit<VaultItem, 'id' | 'lastModified'>) => void;
+  onAddCredential?: (item: Omit<VaultItem, 'id' | 'lastModified'>) => void;
+  onUpdateCredential?: (item: VaultItem) => void;
+  itemToEdit?: VaultItem;
   defaultType?: VaultItem['type'];
 }
 
@@ -43,6 +45,8 @@ export function NewCredentialDialog({
   isOpen,
   onOpenChange,
   onAddCredential,
+  onUpdateCredential,
+  itemToEdit,
   defaultType = 'Password',
 }: NewCredentialDialogProps) {
   const [name, setName] = useState('');
@@ -60,80 +64,130 @@ export function NewCredentialDialog({
   const [cardCvv, setCardCvv] = useState('');
   const [fileName, setFileName] = useState('');
 
+  const isEditMode = !!itemToEdit;
+
   useEffect(() => {
     if (isOpen) {
+      if (itemToEdit) {
+        // Pre-fill form for editing
+        setName(itemToEdit.name);
+        setType(itemToEdit.type);
+        setIcon(itemToEdit.icon);
+        setUser(itemToEdit.user || '');
+        setPassword(itemToEdit.password || '');
+        setNote(itemToEdit.note || '');
+        setApiKey(itemToEdit.apiKey || '');
+        setDbHost(itemToEdit.dbHost || '');
+        setDbPort(itemToEdit.dbPort || '');
+        setDbServiceId(itemToEdit.dbServiceId || '');
+        setCardNumber(itemToEdit.cardNumber || '');
+        setCardExpiry(itemToEdit.cardExpiry || '');
+        setCardCvv(itemToEdit.cardCvv || '');
+        setFileName(itemToEdit.type === 'Secret File' ? itemToEdit.user : '');
+      } else {
+        // Reset for adding new, respecting defaultType
+        resetForm(true);
         setType(defaultType);
         setIcon(typeToIconMap[defaultType]);
+      }
+    } else {
+        resetForm(false);
     }
-  }, [isOpen, defaultType]);
+  }, [isOpen, itemToEdit, defaultType]);
 
   const handleTypeChange = (newType: VaultItem['type']) => {
     setType(newType);
-    setIcon(typeToIconMap[newType]);
+    if (!isEditMode) { // Only auto-change icon if not editing
+        setIcon(typeToIconMap[newType]);
+    }
   }
 
-
-  const resetForm = () => {
-    setName('');
-    setType(defaultType);
-    setUser('');
-    setPassword('');
-    setIcon(typeToIconMap[defaultType]);
-    setNote('');
-    setApiKey('');
-    setDbHost('');
-    setDbPort('');
-    setDbServiceId('');
-    setCardNumber('');
-    setCardExpiry('');
-    setCardCvv('');
-    setFileName('');
+  const resetForm = (isOpening: boolean) => {
+    // Only reset if the dialog is not being opened for an edit
+    if (!itemToEdit || !isOpening) {
+        setName('');
+        setUser('');
+        setPassword('');
+        setNote('');
+        setApiKey('');
+        setDbHost('');
+        setDbPort('');
+        setDbServiceId('');
+        setCardNumber('');
+        setCardExpiry('');
+        setCardCvv('');
+        setFileName('');
+        // Reset type and icon only if not preserving them
+        if (!isOpening) {
+            setType(defaultType);
+            setIcon(typeToIconMap[defaultType]);
+        }
+    }
   };
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     
-    let credentialData: Omit<VaultItem, 'id' | 'lastModified'> = {
-      name,
-      type,
-      user,
-      icon,
-      strength: 'Good', // Placeholder
-    };
+    if (isEditMode && onUpdateCredential) {
+      const updatedData: VaultItem = {
+        ...itemToEdit,
+        name,
+        type,
+        user: type === 'Credit Card' ? name : (type === 'Secret File' ? fileName : (type === 'Secure Note' ? '' : user)),
+        icon,
+        password: password || undefined,
+        note: note || undefined,
+        apiKey: apiKey || undefined,
+        dbHost: dbHost || undefined,
+        dbPort: dbPort ? Number(dbPort) : undefined,
+        dbServiceId: dbServiceId || undefined,
+        cardNumber: cardNumber || undefined,
+        cardExpiry: cardExpiry || undefined,
+        cardCvv: cardCvv || undefined,
+      };
+      onUpdateCredential(updatedData);
+    } else if (!isEditMode && onAddCredential) {
+      let credentialData: Omit<VaultItem, 'id' | 'lastModified'> = {
+        name,
+        type,
+        user,
+        icon,
+        strength: 'Good', // Placeholder
+      };
 
-    switch (type) {
-      case 'Password':
-        credentialData = { ...credentialData, password };
-        break;
-      case 'Secure Note':
-        credentialData = { ...credentialData, note, user: '' };
-        break;
-      case 'API Key':
-        credentialData = { ...credentialData, apiKey, password };
-        break;
-      case 'Database':
-        credentialData = { ...credentialData, dbHost, password, dbPort: dbPort ? Number(dbPort) : undefined, dbServiceId };
-        break;
-      case 'Credit Card':
-        credentialData = { ...credentialData, user: name, cardNumber, cardExpiry, cardCvv };
-        break;
-      case 'Secret File':
-        credentialData = { ...credentialData, user: fileName, icon: 'File' };
-        break;
+      switch (type) {
+        case 'Password':
+          credentialData = { ...credentialData, password };
+          break;
+        case 'Secure Note':
+          credentialData = { ...credentialData, note, user: '' };
+          break;
+        case 'API Key':
+          credentialData = { ...credentialData, apiKey, password };
+          break;
+        case 'Database':
+          credentialData = { ...credentialData, dbHost, password, dbPort: dbPort ? Number(dbPort) : undefined, dbServiceId };
+          break;
+        case 'Credit Card':
+          credentialData = { ...credentialData, user: name, cardNumber, cardExpiry, cardCvv };
+          break;
+        case 'Secret File':
+          credentialData = { ...credentialData, user: fileName, icon: 'File' };
+          break;
+      }
+      onAddCredential(credentialData);
     }
 
-    onAddCredential(credentialData);
     onOpenChange(false);
-    resetForm();
   };
 
   return (
     <Dialog open={isOpen} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-[425px]">
         <DialogHeader>
-          <DialogTitle>Add New Credential</DialogTitle>
+          <DialogTitle>{isEditMode ? 'Edit Credential' : 'Add New Credential'}</DialogTitle>
           <DialogDescription>
-            Save a new secret to your personal vault.
+            {isEditMode ? 'Update the details of your secret.' : 'Save a new secret to your personal vault.'}
           </DialogDescription>
         </DialogHeader>
         <form onSubmit={handleSubmit}>
@@ -158,6 +212,7 @@ export function NewCredentialDialog({
               <Select
                 value={type}
                 onValueChange={(value) => handleTypeChange(value as VaultItem['type'])}
+                disabled={isEditMode}
               >
                 <SelectTrigger className="col-span-3">
                   <SelectValue placeholder="Select a type" />
@@ -284,10 +339,12 @@ export function NewCredentialDialog({
                   <Label htmlFor="file" className="text-right">
                     File
                   </Label>
-                  <Input
+                   <Input
                     id="file"
-                    type="file"
-                    onChange={(e) => setFileName(e.target.files?.[0]?.name || '')}
+                    type={isEditMode ? 'text' : 'file'}
+                    readOnly={isEditMode}
+                    value={isEditMode ? fileName : undefined}
+                    onChange={(e) => !isEditMode && setFileName((e.target as HTMLInputElement).files?.[0]?.name || '')}
                     className="col-span-3"
                   />
                 </div>
@@ -389,7 +446,7 @@ export function NewCredentialDialog({
             )}
           </div>
           <DialogFooter>
-            <Button type="submit">Save Credential</Button>
+            <Button type="submit">{isEditMode ? 'Save Changes' : 'Save Credential'}</Button>
           </DialogFooter>
         </form>
       </DialogContent>
