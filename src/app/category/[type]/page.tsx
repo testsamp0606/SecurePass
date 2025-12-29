@@ -24,6 +24,9 @@ export default function CategoryPage() {
   const filteredItems = items.filter(
     (item) => item.type === type
   );
+  
+  const [dialogDefaultType, setDialogDefaultType] = useState<VaultItem['type'] | undefined>(type);
+
 
   const handleAddCredential = (newItem: Omit<VaultItem, 'id' | 'lastModified'>) => {
     const newCredential: VaultItem = {
@@ -38,6 +41,11 @@ export default function CategoryPage() {
     setItems(prevItems => prevItems.map(item => item.id === updatedItem.id ? { ...item, ...updatedItem, lastModified: 'Just now' } : item));
   };
 
+  const handleOpenDialog = (dialogType?: VaultItem['type']) => {
+    setDialogDefaultType(dialogType || type);
+    setIsDialogOpen(true);
+  }
+
 
   return (
     <div className="flex flex-col gap-8">
@@ -45,7 +53,7 @@ export default function CategoryPage() {
         <h1 className="font-headline text-3xl font-bold tracking-tight">
           {type}
         </h1>
-        <Button onClick={() => setIsDialogOpen(true)}>
+        <Button onClick={() => handleOpenDialog()}>
           <PlusCircle className="mr-2 h-4 w-4" />
           Add New {type}
         </Button>
@@ -59,7 +67,7 @@ export default function CategoryPage() {
         </CardHeader>
         <CardContent className="flex flex-col gap-4">
           {filteredItems.length > 0 ? (
-            <GroupedVaultCard items={filteredItems} />
+            <GroupedVaultCard items={filteredItems} onAddAnother={handleOpenDialog} />
           ) : (
             <p className="text-muted-foreground">No items found in this category.</p>
           )}
@@ -70,7 +78,7 @@ export default function CategoryPage() {
         onOpenChange={setIsDialogOpen}
         onAddCredential={handleAddCredential}
         onUpdateCredential={handleUpdateCredential}
-        defaultType={type}
+        defaultType={dialogDefaultType}
       />
     </div>
   );

@@ -32,6 +32,7 @@ const chartConfig = {
 export default function DashboardPage() {
   const [items, setItems] = useState<VaultItem[]>(vaultItems);
   const [isDialogOpen, setIsDialogOpen] = useState(false);
+  const [dialogDefaultType, setDialogDefaultType] = useState<VaultItem['type'] | undefined>(undefined);
 
   const totalItems = items.length;
   const weakPasswords = items.filter(item => item.strength === 'Weak').length;
@@ -54,6 +55,11 @@ export default function DashboardPage() {
     setItems(prevItems => prevItems.map(item => item.id === updatedItem.id ? { ...item, ...updatedItem, lastModified: 'Just now' } : item));
   };
 
+  const handleOpenDialog = (type?: VaultItem['type']) => {
+    setDialogDefaultType(type || 'Password');
+    setIsDialogOpen(true);
+  }
+
 
   return (
     <div className="flex flex-col gap-8">
@@ -61,7 +67,7 @@ export default function DashboardPage() {
         <h1 className="font-headline text-3xl font-bold tracking-tight">
           Dashboard
         </h1>
-        <Button onClick={() => setIsDialogOpen(true)}>
+        <Button onClick={() => handleOpenDialog()}>
           <PlusCircle className="mr-2 h-4 w-4" />
           Add New Credential
         </Button>
@@ -136,7 +142,7 @@ export default function DashboardPage() {
           </CardHeader>
           <CardContent className="flex flex-col gap-4">
             {recentItems.length > 0 ? (
-              <GroupedVaultCard items={recentItems} />
+              <GroupedVaultCard items={recentItems} onAddAnother={handleOpenDialog} />
             ) : (
               <p className="text-center text-muted-foreground">No recent activity.</p>
             )}
@@ -149,6 +155,7 @@ export default function DashboardPage() {
         onOpenChange={setIsDialogOpen}
         onAddCredential={handleAddCredential}
         onUpdateCredential={handleUpdateCredential}
+        defaultType={dialogDefaultType}
       />
     </div>
   );

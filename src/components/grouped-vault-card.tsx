@@ -14,9 +14,10 @@ import { useState } from 'react';
 
 interface GroupedVaultCardProps {
   items: VaultItem[];
+  onAddAnother: (type: VaultItem['type']) => void;
 }
 
-export function GroupedVaultCard({ items }: GroupedVaultCardProps) {
+export function GroupedVaultCard({ items, onAddAnother }: GroupedVaultCardProps) {
   const groupedItems = items.reduce((acc, item) => {
     (acc[item.name] = acc[item.name] || []).push(item);
     return acc;
@@ -38,7 +39,7 @@ export function GroupedVaultCard({ items }: GroupedVaultCardProps) {
     <div className="flex flex-col gap-4">
       {Object.entries(groupedItems).map(([name, group]) => {
         if (group.length === 1) {
-          return <VaultCard key={group[0].id} item={group[0]} />;
+          return <VaultCard key={group[0].id} item={group[0]} onAddAnother={onAddAnother} />;
         }
 
         const isOpen = openCollapsible === name;
@@ -52,7 +53,7 @@ export function GroupedVaultCard({ items }: GroupedVaultCardProps) {
           >
             <div className="flex items-center justify-between p-2 pl-4">
               <div className="flex-grow">
-                <VaultCard item={group[0]} isGroupedHeader />
+                <VaultCard item={group[0]} isGroupedHeader onAddAnother={onAddAnother} />
               </div>
               <CollapsibleTrigger asChild>
                 <Button variant="ghost" size="sm" className="w-9 p-0">
@@ -68,7 +69,7 @@ export function GroupedVaultCard({ items }: GroupedVaultCardProps) {
             </div>
             <CollapsibleContent className="space-y-2 p-4 pt-0">
               {group.slice(1).map((item) => (
-                <VaultCard key={item.id} item={item} />
+                <VaultCard key={item.id} item={item} onAddAnother={onAddAnother} />
               ))}
             </CollapsibleContent>
           </Collapsible>

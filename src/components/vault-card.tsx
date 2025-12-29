@@ -20,6 +20,7 @@ import {
   Edit,
   Trash2,
   ShieldAlert,
+  PlusCircle,
 } from 'lucide-react';
 import type { VaultItem } from '@/lib/data';
 import { iconMap } from '@/lib/data';
@@ -31,9 +32,10 @@ import Link from 'next/link';
 interface VaultCardProps {
   item: VaultItem;
   isGroupedHeader?: boolean;
+  onAddAnother?: (type: VaultItem['type']) => void;
 }
 
-export function VaultCard({ item, isGroupedHeader = false }: VaultCardProps) {
+export function VaultCard({ item, isGroupedHeader = false, onAddAnother }: VaultCardProps) {
   const { toast } = useToast();
 
   const handleBreachCheck = (e: React.MouseEvent) => {
@@ -44,6 +46,14 @@ export function VaultCard({ item, isGroupedHeader = false }: VaultCardProps) {
       description: `No breaches found for "${item.name}".`,
     });
   };
+  
+  const handleAddAnother = (e: React.MouseEvent) => {
+    e.stopPropagation();
+    e.preventDefault();
+    if(onAddAnother) {
+        onAddAnother(item.type);
+    }
+  }
 
   const getStrength = (strength?: string): number => {
     switch (strength) {
@@ -161,6 +171,10 @@ export function VaultCard({ item, isGroupedHeader = false }: VaultCardProps) {
                 <DropdownMenuItem onSelect={(e) => { e.stopPropagation(); e.preventDefault(); /* Logic for edit */ }}>
                   <Edit className="mr-2 h-4 w-4" />
                   Edit
+                </DropdownMenuItem>
+                <DropdownMenuItem onSelect={(e: Event) => handleAddAnother(e as any)}>
+                    <PlusCircle className="mr-2 h-4 w-4" />
+                    Add Another
                 </DropdownMenuItem>
                 <DropdownMenuItem onSelect={handleBreachCheck}>
                   <ShieldAlert className="mr-2 h-4 w-4" />
