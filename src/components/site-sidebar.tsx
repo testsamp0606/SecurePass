@@ -30,7 +30,6 @@ import {
   SidebarGroupLabel,
   SidebarSeparator,
 } from '@/components/ui/sidebar';
-import { Button } from './ui/button';
 
 export function SiteSidebar() {
   const pathname = usePathname();
@@ -53,7 +52,7 @@ export function SiteSidebar() {
 
   return (
     <Sidebar collapsible="icon">
-      <SidebarHeader>
+      <SidebarHeader className="group-data-[collapsible=icon]:justify-center">
         <div className="flex items-center gap-2">
           <Shield className="h-8 w-8 text-primary" />
           <h2 className="font-headline text-2xl font-bold group-data-[collapsible=icon]:hidden">SecurePass</h2>
@@ -67,9 +66,10 @@ export function SiteSidebar() {
                 <SidebarMenuButton
                   isActive={pathname === item.href}
                   tooltip={item.label}
+                  className="group-data-[collapsible=icon]:justify-center"
                 >
                   <item.icon />
-                  <span>{item.label}</span>
+                  <span className="group-data-[collapsible=icon]:hidden">{item.label}</span>
                 </SidebarMenuButton>
               </Link>
             </SidebarMenuItem>
@@ -85,9 +85,10 @@ export function SiteSidebar() {
                   <SidebarMenuButton
                     isActive={pathname === item.href}
                     tooltip={item.label}
+                    className="group-data-[collapsible=icon]:justify-center"
                   >
                     <item.icon />
-                    <span>{item.label}</span>
+                    <span className="group-data-[collapsible=icon]:hidden">{item.label}</span>
                   </SidebarMenuButton>
                 </Link>
               </SidebarMenuItem>
@@ -99,15 +100,15 @@ export function SiteSidebar() {
           <SidebarGroupLabel>Team Vaults</SidebarGroupLabel>
           <SidebarMenu>
             <SidebarMenuItem>
-              <SidebarMenuButton tooltip="Engineering">
+              <SidebarMenuButton tooltip="Engineering" className="group-data-[collapsible=icon]:justify-center">
                 <Lock />
-                <span>Engineering</span>
+                <span className="group-data-[collapsible=icon]:hidden">Engineering</span>
               </SidebarMenuButton>
             </SidebarMenuItem>
             <SidebarMenuItem>
-              <SidebarMenuButton tooltip="Marketing">
+              <SidebarMenuButton tooltip="Marketing" className="group-data-[collapsible=icon]:justify-center">
                 <Lock />
-                <span>Marketing</span>
+                <span className="group-data-[collapsible=icon]:hidden">Marketing</span>
               </SidebarMenuButton>
             </SidebarMenuItem>
           </SidebarMenu>
@@ -117,9 +118,9 @@ export function SiteSidebar() {
         <SidebarMenu>
             <SidebarMenuItem>
                 <Link href="#" passHref>
-                    <SidebarMenuButton tooltip="Settings">
+                    <SidebarMenuButton tooltip="Settings" className="group-data-[collapsible=icon]:justify-center">
                         <Cog />
-                        <span>Settings</span>
+                        <span className="group-data-[collapsible=icon]:hidden">Settings</span>
                     </SidebarMenuButton>
                 </Link>
             </SidebarMenuItem>
