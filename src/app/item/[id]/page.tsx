@@ -93,7 +93,7 @@ export default function ItemDetailPage() {
         return (
           <>
             {item.user && <><DetailField label="Username" value={item.user} /><Separator /></>}
-            <DetailField label="Password" value={item.password} isSensitive field="password" />
+            {item.password && <DetailField label="Password" value={item.password} isSensitive field="password" />}
           </>
         );
       case 'Credit Card':
@@ -125,10 +125,10 @@ export default function ItemDetailPage() {
         );
       case 'Secure Note':
         return (
-          <div className="prose dark:prose-invert py-4">
+          <div className="py-4">
              <div className="flex justify-between items-start">
-              <pre className="whitespace-pre-wrap m-0 p-0 bg-transparent">{item.note}</pre>
-              <Button variant="ghost" size="icon" className="h-8 w-8 -mt-2" onClick={() => handleCopy(item.note, 'Note')}>
+              <pre className="whitespace-pre-wrap m-0 p-0 bg-transparent font-sans">{item.note}</pre>
+              <Button variant="ghost" size="icon" className="h-8 w-8 shrink-0 -mt-2" onClick={() => handleCopy(item.note, 'Note')}>
                   <Copy className="h-4 w-4" />
               </Button>
             </div>
@@ -171,7 +171,7 @@ export default function ItemDetailPage() {
                 </Button>
             </div>
         </CardHeader>
-        <CardContent className="space-y-0 text-sm px-6 pt-2">
+        <CardContent className="space-y-0 text-sm px-6 pt-2 divide-y divide-border">
           {renderDetails()}
         </CardContent>
       </Card>
