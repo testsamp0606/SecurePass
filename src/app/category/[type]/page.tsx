@@ -2,7 +2,6 @@
 
 import { useState } from 'react';
 import { Button } from '@/components/ui/button';
-import { VaultCard } from '@/components/vault-card';
 import { vaultItems, type VaultItem } from '@/lib/data';
 import { PlusCircle } from 'lucide-react';
 import {
@@ -14,6 +13,7 @@ import {
 } from '@/components/ui/card';
 import { NewCredentialDialog } from '@/components/new-credential-dialog';
 import { useParams } from 'next/navigation';
+import { GroupedVaultCard } from '@/components/grouped-vault-card';
 
 export default function CategoryPage() {
   const [items, setItems] = useState<VaultItem[]>(vaultItems);
@@ -59,9 +59,7 @@ export default function CategoryPage() {
         </CardHeader>
         <CardContent className="flex flex-col gap-4">
           {filteredItems.length > 0 ? (
-            filteredItems.map((item) => (
-              <VaultCard key={item.id} item={item} />
-            ))
+            <GroupedVaultCard items={filteredItems} />
           ) : (
             <p className="text-muted-foreground">No items found in this category.</p>
           )}

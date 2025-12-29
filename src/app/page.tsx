@@ -2,7 +2,6 @@
 
 import { useState } from 'react';
 import { Button } from '@/components/ui/button';
-import { VaultCard } from '@/components/vault-card';
 import { vaultItems, type VaultItem } from '@/lib/data';
 import { PlusCircle, Shield, KeyRound, AlertTriangle } from 'lucide-react';
 import {
@@ -15,6 +14,7 @@ import {
 import { NewCredentialDialog } from '@/components/new-credential-dialog';
 import { Bar, BarChart, CartesianGrid, XAxis, Tooltip, ResponsiveContainer } from 'recharts';
 import { ChartContainer, ChartTooltipContent } from '@/components/ui/chart';
+import { GroupedVaultCard } from '@/components/grouped-vault-card';
 
 const chartData = [
   { strength: 'Weak', count: vaultItems.filter(item => item.strength === 'Weak').length, fill: 'hsl(var(--destructive))' },
@@ -136,9 +136,7 @@ export default function DashboardPage() {
           </CardHeader>
           <CardContent className="flex flex-col gap-4">
             {recentItems.length > 0 ? (
-              recentItems.map((item) => (
-                <VaultCard key={item.id} item={item} />
-              ))
+              <GroupedVaultCard items={recentItems} />
             ) : (
               <p className="text-center text-muted-foreground">No recent activity.</p>
             )}

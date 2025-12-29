@@ -30,9 +30,10 @@ import Link from 'next/link';
 
 interface VaultCardProps {
   item: VaultItem;
+  isGroupedHeader?: boolean;
 }
 
-export function VaultCard({ item }: VaultCardProps) {
+export function VaultCard({ item, isGroupedHeader = false }: VaultCardProps) {
   const { toast } = useToast();
 
   const handleBreachCheck = (e: React.MouseEvent) => {
@@ -96,6 +97,24 @@ export function VaultCard({ item }: VaultCardProps) {
   const strengthColor = item.strength
     ? getStrengthColor(item.strength)
     : 'bg-muted';
+  
+  if (isGroupedHeader) {
+     return (
+        <CardHeader className="flex flex-row items-center justify-between p-0">
+            <Link href={`/item/${item.id}`} passHref className="flex-grow">
+              <div className="flex items-center gap-4 overflow-hidden p-2 rounded-md hover:bg-muted/50 cursor-pointer">
+                <Icon className="h-6 w-6 shrink-0 text-accent" />
+                <div className="grid gap-1 overflow-hidden">
+                  <CardTitle className="truncate text-base font-medium">{item.name}</CardTitle>
+                  <CardDescription className="truncate text-xs">
+                    {renderDescription()}
+                  </CardDescription>
+                </div>
+              </div>
+            </Link>
+        </CardHeader>
+     );
+  }
 
   return (
     <Link href={`/item/${item.id}`} passHref>
