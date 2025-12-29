@@ -59,14 +59,19 @@ export type VaultItem = {
 };
 
 export const vaultItems: VaultItem[] = [
-  { id: '1', type: 'Password', name: 'Gmail', user: 'john.doe@gmail.com', lastModified: '2 days ago', icon: 'Mail', strength: 'Strong' },
-  { id: '2', type: 'Password', name: 'Facebook', user: 'john.doe', lastModified: '5 hours ago', icon: 'Facebook', strength: 'Good' },
-  { id: '3', type: 'Password', name: 'Twitter', user: '@johndoe', lastModified: '1 week ago', icon: 'Twitter', strength: 'Fair' },
-  { id: '4', type: 'Password', name: 'Amazon Prime', user: 'john.doe@email.com', lastModified: '3 months ago', icon: 'ShoppingCart', strength: 'Strong' },
-  { id: '5', type: 'Credit Card', name: 'Personal Visa', user: 'John Doe', lastModified: '1 month ago', icon: 'CreditCard', cardNumber: '************4242' },
-  { id: '6', type: 'Password', name: 'Netflix', user: 'john.doe@email.com', lastModified: '1 day ago', icon: 'Clapperboard', strength: 'Weak' },
-  { id: '7', type: 'API Key', name: 'Personal Project API', user: 'john.doe', lastModified: '6 days ago', icon: 'Code', apiKey: 'sk_live_...xyz' },
-  { id: '8', type: 'Password', name: 'Spotify', user: 'johndoe123', lastModified: '2 weeks ago', icon: 'Music', strength: 'Good' },
+  { id: '1', type: 'Password', name: 'Gmail', user: 'john.doe@gmail.com', lastModified: '2024-07-27T10:30:00Z', icon: 'Mail', strength: 'Strong' },
+  { id: '2', type: 'Password', name: 'Facebook', user: 'john.doe', lastModified: '2024-07-29T14:00:00Z', icon: 'Facebook', strength: 'Good' },
+  { id: '3', type: 'Password', name: 'Twitter', user: '@johndoe', lastModified: '2024-07-22T08:00:00Z', icon: 'Twitter', strength: 'Fair' },
+  { id: '4', type: 'Password', name: 'Amazon Prime', user: 'john.doe@email.com', lastModified: '2024-04-29T12:00:00Z', icon: 'ShoppingCart', strength: 'Strong' },
+  { id: '5', type: 'Credit Card', name: 'Personal Visa', user: 'John Doe', lastModified: '2024-06-29T11:00:00Z', icon: 'CreditCard', cardNumber: '************4242' },
+  { id: '6', type: 'Password', name: 'Netflix', user: 'john.doe@email.com', lastModified: '2024-07-28T18:45:00Z', icon: 'Clapperboard', strength: 'Weak' },
+  { id: '7', type: 'API Key', name: 'Personal Project API', user: 'john.doe', lastModified: '2024-07-23T09:15:00Z', icon: 'Code', apiKey: 'sk_live_...xyz' },
+  { id: '8', type: 'Password', name: 'Spotify', user: 'johndoe123', lastModified: '2024-07-15T20:00:00Z', icon: 'Music', strength: 'Good' },
+  { id: '9', type: 'Secure Note', name: 'Server SSH Credentials', user: '', note: 'Private key for personal server access...', lastModified: '2024-07-25T14:20:00Z', icon: 'FileText' },
+  { id: '10', type: 'Database', name: 'Staging DB', user: 'staging_user', dbHost: 'staging.db.example.com', lastModified: '2024-07-20T17:00:00Z', icon: 'Database', strength: 'Strong' },
+  { id: '11', type: 'API Key', name: 'OpenAI API Key', user: 'Personal', apiKey: 'sk-proj-...1234', lastModified: '2024-07-26T11:00:00Z', icon: 'Cloud' },
+  { id: '12', type: 'Credit Card', name: 'Business Amex', user: 'John Doe', lastModified: '2024-05-10T10:00:00Z', icon: 'CreditCard', cardNumber: '************1005' },
+  { id: '13', type: 'Secret File', name: 'Passport Scan', user: 'passport_scan.pdf', lastModified: '2024-07-18T13:00:00Z', icon: 'File' },
 ];
 
 export type TeamMember = {
