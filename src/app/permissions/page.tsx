@@ -30,11 +30,10 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { Button } from '@/components/ui/button';
-import { MoreHorizontal, ShieldCheck, Search } from 'lucide-react';
+import { MoreHorizontal, ShieldCheck, Search, Filter } from 'lucide-react';
 import { teamMembers, type TeamMember } from '@/lib/data';
 import { Badge } from '@/components/ui/badge';
 import { Input } from '@/components/ui/input';
-import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
 
 const roles = ['All', 'Admin', 'Manager', 'User', 'Read-only'];
 
@@ -86,13 +85,21 @@ export default function PermissionsPage() {
                 onChange={(e) => setSearchTerm(e.target.value)}
               />
             </div>
-            <Tabs value={roleFilter} onValueChange={setRoleFilter} className="w-full overflow-x-auto sm:w-auto">
-              <TabsList>
-                {roles.map((role) => (
-                  <TabsTrigger key={role} value={role}>{role}</TabsTrigger>
-                ))}
-              </TabsList>
-            </Tabs>
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <Button variant="outline" className="flex-shrink-0">
+                  <Filter className="mr-2 h-4 w-4" />
+                  Filter by role: {roleFilter}
+                </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent>
+                <DropdownMenuRadioGroup value={roleFilter} onValueChange={setRoleFilter}>
+                  {roles.map((role) => (
+                    <DropdownMenuRadioItem key={role} value={role}>{role}</DropdownMenuRadioItem>
+                  ))}
+                </DropdownMenuRadioGroup>
+              </DropdownMenuContent>
+            </DropdownMenu>
           </div>
           <div className="overflow-x-auto">
             <Table>
