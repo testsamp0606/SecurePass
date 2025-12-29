@@ -1,5 +1,3 @@
-import { KeyRound, FileText, Database, Code, CreditCard, Shield, type LucideIcon } from 'lucide-react';
-
 export type VaultItem = {
   id: string;
   type: 'Password' | 'Secure Note' | 'Database' | 'API Key' | 'Credit Card';
@@ -7,17 +5,18 @@ export type VaultItem = {
   user: string;
   lastModified: string;
   icon: string;
+  strength?: 'Weak' | 'Fair' | 'Good' | 'Strong';
 };
 
 export const vaultItems: VaultItem[] = [
-  { id: '1', type: 'Password', name: 'Acme Corp Login', user: 'john.doe@email.com', lastModified: '2 days ago', icon: 'KeyRound' },
+  { id: '1', type: 'Password', name: 'Acme Corp Login', user: 'john.doe@email.com', lastModified: '2 days ago', icon: 'KeyRound', strength: 'Strong' },
   { id: '2', type: 'API Key', name: 'Stripe Production Key', user: 'shared-engineering', lastModified: '5 hours ago', icon: 'Code' },
   { id: '3', type: 'Secure Note', name: 'Server SSH Credentials', user: 'jane.doe@email.com', lastModified: '1 week ago', icon: 'FileText' },
   { id: '4', type: 'Database', name: 'Production DB Connection', user: 'shared-devops', lastModified: '3 months ago', icon: 'Database' },
   { id: '5', type: 'Credit Card', name: 'Corp Amex **** 1005', user: 'john.doe@email.com', lastModified: '1 month ago', icon: 'CreditCard' },
-  { id: '6', type: 'Password', name: 'GitHub Account', user: 'jane.doe@email.com', lastModified: '1 day ago', icon: 'KeyRound' },
+  { id: '6', type: 'Password', name: 'GitHub Account', user: 'jane.doe@email.com', lastModified: '1 day ago', icon: 'KeyRound', strength: 'Weak' },
   { id: '7', type: 'API Key', name: 'Google Maps API Key', user: 'shared-marketing', lastModified: '6 days ago', icon: 'Code' },
-  { id: '8', type: 'Password', name: 'Internal Wiki', user: 'john.doe@email.com', lastModified: '2 weeks ago', icon: 'KeyRound' },
+  { id: '8', type: 'Password', name: 'Internal Wiki', user: 'john.doe@email.com', lastModified: '2 weeks ago', icon: 'KeyRound', strength: 'Fair' },
 ];
 
 export type TeamMember = {
