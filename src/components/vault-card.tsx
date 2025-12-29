@@ -26,6 +26,12 @@ import {
   Database,
   Code,
   CreditCard,
+  Mail,
+  Facebook,
+  Twitter,
+  ShoppingCart,
+  Clapperboard,
+  Music,
   type LucideIcon,
 } from 'lucide-react';
 import type { VaultItem } from '@/lib/data';
@@ -39,6 +45,12 @@ const iconMap: { [key: string]: LucideIcon } = {
   Database,
   Code,
   CreditCard,
+  Mail,
+  Facebook,
+  Twitter,
+  ShoppingCart,
+  Clapperboard,
+  Music,
 };
 
 interface VaultCardProps {
@@ -99,7 +111,7 @@ export function VaultCard({ item }: VaultCardProps) {
           <div className="grid gap-1">
             <CardTitle className="text-base font-medium">{item.name}</CardTitle>
             <CardDescription className="text-xs">
-              {item.type} &middot; Owned by {item.user}
+              Username: {item.user}
             </CardDescription>
           </div>
         </div>

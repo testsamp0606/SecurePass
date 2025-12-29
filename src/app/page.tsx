@@ -11,26 +11,30 @@ import {
 } from '@/components/ui/card';
 
 export default function DashboardPage() {
+  const personalVaultItems = vaultItems.filter(item => 
+    ['Gmail', 'Facebook', 'Twitter', 'Amazon Prime', 'Netflix', 'Spotify'].includes(item.name)
+  );
+
   return (
     <div className="flex flex-col gap-8">
       <div className="flex items-center justify-between">
         <h1 className="font-headline text-3xl font-bold tracking-tight">
-          Secure Vault
+          Personal Vault
         </h1>
         <Button>
           <PlusCircle className="mr-2 h-4 w-4" />
-          Create New Secret
+          Add New Credential
         </Button>
       </div>
       <Card>
         <CardHeader>
-          <CardTitle>All Items</CardTitle>
+          <CardTitle>My Credentials</CardTitle>
           <CardDescription>
-            A complete list of all your saved secrets.
+            Your saved logins and credentials for personal accounts.
           </CardDescription>
         </CardHeader>
         <CardContent className="flex flex-col gap-4">
-          {vaultItems.map((item) => (
+          {personalVaultItems.map((item) => (
             <VaultCard key={item.id} item={item} />
           ))}
         </CardContent>
