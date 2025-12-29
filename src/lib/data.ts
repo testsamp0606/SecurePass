@@ -1,11 +1,53 @@
+import {
+  KeyRound,
+  FileText,
+  Database,
+  Code,
+  CreditCard,
+  Mail,
+  Facebook,
+  Twitter,
+  ShoppingCart,
+  Clapperboard,
+  Music,
+  ShieldAlert,
+  type LucideIcon,
+  Globe,
+  GitBranch,
+  Building,
+  Server,
+  Cloud,
+} from 'lucide-react';
+
+export const iconMap: { [key: string]: LucideIcon } = {
+  KeyRound,
+  FileText,
+  Database,
+  Code,
+  CreditCard,
+  Mail,
+  Facebook,
+  Twitter,
+  ShoppingCart,
+  Clapperboard,
+  Music,
+  ShieldAlert,
+  Globe,
+  GitBranch,
+  Building,
+  Server,
+  Cloud,
+};
+
 export type VaultItem = {
   id: string;
   type: 'Password' | 'Secure Note' | 'Database' | 'API Key' | 'Credit Card';
   name: string;
   user: string;
   lastModified: string;
-  icon: string;
+  icon: keyof typeof iconMap;
   strength?: 'Weak' | 'Fair' | 'Good' | 'Strong';
+  password?: string;
 };
 
 export const vaultItems: VaultItem[] = [

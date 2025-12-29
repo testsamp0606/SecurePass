@@ -2,7 +2,6 @@
 
 import {
   Card,
-  CardContent,
   CardDescription,
   CardHeader,
   CardTitle,
@@ -21,37 +20,12 @@ import {
   Edit,
   Trash2,
   ShieldAlert,
-  KeyRound,
-  FileText,
-  Database,
-  Code,
-  CreditCard,
-  Mail,
-  Facebook,
-  Twitter,
-  ShoppingCart,
-  Clapperboard,
-  Music,
-  type LucideIcon,
 } from 'lucide-react';
 import type { VaultItem } from '@/lib/data';
+import { iconMap } from '@/lib/data';
 import { useToast } from '@/hooks/use-toast';
 import React from 'react';
 import { Progress } from './ui/progress';
-
-const iconMap: { [key: string]: LucideIcon } = {
-  KeyRound,
-  FileText,
-  Database,
-  Code,
-  CreditCard,
-  Mail,
-  Facebook,
-  Twitter,
-  ShoppingCart,
-  Clapperboard,
-  Music,
-};
 
 interface VaultCardProps {
   item: VaultItem;
@@ -111,7 +85,7 @@ export function VaultCard({ item }: VaultCardProps) {
           <div className="grid gap-1">
             <CardTitle className="text-base font-medium">{item.name}</CardTitle>
             <CardDescription className="text-xs">
-              Username: {item.user}
+              {item.type === 'Credit Card' ? `Card ending in ${item.user.slice(-4)}` : `Username: ${item.user}`}
             </CardDescription>
           </div>
         </div>
