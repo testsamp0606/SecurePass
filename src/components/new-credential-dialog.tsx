@@ -21,7 +21,7 @@ import {
 } from '@/components/ui/select';
 import { VaultItem, iconMap } from '@/lib/data';
 import { iconNames } from '@/lib/icon-names';
-import { LucideIcon } from 'lucide-react';
+import { Textarea } from './ui/textarea';
 
 interface NewCredentialDialogProps {
   isOpen: boolean;
@@ -39,24 +39,60 @@ export function NewCredentialDialog({
   const [user, setUser] = useState('');
   const [password, setPassword] = useState('');
   const [icon, setIcon] = useState<keyof typeof iconMap>('KeyRound');
+  const [note, setNote] = useState('');
+  const [apiKey, setApiKey] = useState('');
+  const [dbHost, setDbHost] = useState('');
+  const [cardNumber, setCardNumber] = useState('');
+  const [cardExpiry, setCardExpiry] = useState('');
+  const [cardCvv, setCardCvv] = useState('');
 
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    onAddCredential({
-      name,
-      type,
-      user,
-      password,
-      icon,
-      strength: 'Good', // Placeholder
-    });
-    onOpenChange(false);
-    // Reset form
+
+  const resetForm = () => {
     setName('');
     setType('Password');
     setUser('');
     setPassword('');
     setIcon('KeyRound');
+    setNote('');
+    setApiKey('');
+    setDbHost('');
+    setCardNumber('');
+    setCardExpiry('');
+    setCardCvv('');
+  };
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    
+    let credentialData: Omit<VaultItem, 'id' | 'lastModified'> = {
+      name,
+      type,
+      user,
+      icon,
+      strength: 'Good', // Placeholder
+    };
+
+    switch (type) {
+      case 'Password':
+        credentialData = { ...credentialData, password };
+        break;
+      case 'Secure Note':
+        credentialData = { ...credentialData, note, user: '' };
+        break;
+      case 'API Key':
+        credentialData = { ...credentialData, apiKey };
+        break;
+      case 'Database':
+        credentialData = { ...credentialData, dbHost };
+        break;
+      case 'Credit Card':
+        credentialData = { ...credentialData, user: name, cardNumber, cardExpiry, cardCvv };
+        break;
+    }
+
+    onAddCredential(credentialData);
+    onOpenChange(false);
+    resetForm();
   };
 
   return (
@@ -80,6 +116,7 @@ export function NewCredentialDialog({
                 onChange={(e) => setName(e.target.value)}
                 className="col-span-3"
                 required
+                placeholder={type === 'Credit Card' ? 'e.g. Personal Visa' : 'e.g. My Awesome App'}
               />
             </div>
             <div className="grid grid-cols-4 items-center gap-4">
@@ -122,30 +159,161 @@ export function NewCredentialDialog({
                 </SelectContent>
               </Select>
             </div>
-            <div className="grid grid-cols-4 items-center gap-4">
-              <Label htmlFor="user" className="text-right">
-                Username
-              </Label>
-              <Input
-                id="user"
-                value={user}
-                onChange={(e) => setUser(e.target.value)}
-                className="col-span-3"
-              />
-            </div>
+            
             {type === 'Password' && (
-              <div className="grid grid-cols-4 items-center gap-4">
-                <Label htmlFor="password" className="text-right">
-                  Password
+              <>
+                <div className="grid grid-cols-4 items-center gap-4">
+                  <Label htmlFor="user" className="text-right">
+                    Username
+                  </Label>
+                  <Input
+                    id="user"
+                    value={user}
+                    onChange={(e) => setUser(e.target.value)}
+                    className="col-span-3"
+                    placeholder="Username or email"
+                  />
+                </div>
+                <div className="grid grid-cols-4 items-center gap-4">
+                  <Label htmlFor="password" className="text-right">
+                    Password
+                  </Label>
+                  <Input
+                    id="password"
+                    type="password"
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                    className="col-span-3"
+                  />
+                </div>
+              </>
+            )}
+
+            {type === 'Secure Note' && (
+              <div className="grid grid-cols-4 items-start gap-4">
+                <Label htmlFor="note" className="text-right pt-2">
+                  Note
                 </Label>
-                <Input
-                  id="password"
-                  type="password"
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  className="col-span-3"
+                <Textarea
+                  id="note"
+                  value={note}
+                  onChange={(e) => setNote(e.target.value)}
+                  className="col-span-3 min-h-[100px]"
+                  placeholder="Your secure note..."
                 />
               </div>
+            )}
+
+            {type === 'Credit Card' && (
+              <>
+                 <div className="grid grid-cols-4 items-center gap-4">
+                  <Label htmlFor="cardNumber" className="text-right">
+                    Card Number
+                  </Label>
+                  <Input
+                    id="cardNumber"
+                    value={cardNumber}
+                    onChange={(e) => setCardNumber(e.target.value)}
+                    className="col-span-3"
+                    placeholder="**** **** **** ****"
+                  />
+                </div>
+                 <div className="grid grid-cols-4 items-center gap-4">
+                  <Label htmlFor="cardExpiry" className="text-right">
+                    Expiry
+                  </Label>
+                  <Input
+                    id="cardExpiry"
+                    value={cardExpiry}
+                    onChange={(e) => setCardExpiry(e.target.value)}
+                    className="col-span-3"
+                    placeholder="MM/YY"
+                  />
+                </div>
+                 <div className="grid grid-cols-4 items-center gap-4">
+                  <Label htmlFor="cardCvv" className="text-right">
+                    CVV
+                  </Label>
+                  <Input
+                    id="cardCvv"
+                    type="password"
+                    value={cardCvv}
+                    onChange={(e) => setCardCvv(e.target.value)}
+                    className="col-span-3"
+                    placeholder="***"
+                  />
+                </div>
+              </>
+            )}
+
+            {type === 'API Key' && (
+              <>
+                <div className="grid grid-cols-4 items-center gap-4">
+                  <Label htmlFor="user" className="text-right">
+                    Username
+                  </Label>
+                  <Input
+                    id="user"
+                    value={user}
+                    onChange={(e) => setUser(e.target.value)}
+                    className="col-span-3"
+                    placeholder="(optional)"
+                  />
+                </div>
+                <div className="grid grid-cols-4 items-center gap-4">
+                  <Label htmlFor="apiKey" className="text-right">
+                    API Key
+                  </Label>
+                  <Input
+                    id="apiKey"
+                    type="password"
+                    value={apiKey}
+                    onChange={(e) => setApiKey(e.target.value)}
+                    className="col-span-3"
+                  />
+                </div>
+              </>
+            )}
+
+            {type === 'Database' && (
+              <>
+                <div className="grid grid-cols-4 items-center gap-4">
+                  <Label htmlFor="user" className="text-right">
+                    Username
+                  </Label>
+                  <Input
+                    id="user"
+                    value={user}
+                    onChange={(e) => setUser(e.target.value)}
+                    className="col-span-3"
+                    placeholder="Database username"
+                  />
+                </div>
+                <div className="grid grid-cols-4 items-center gap-4">
+                  <Label htmlFor="password" className="text-right">
+                    Password
+                  </Label>
+                  <Input
+                    id="password"
+                    type="password"
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                    className="col-span-3"
+                  />
+                </div>
+                <div className="grid grid-cols-4 items-center gap-4">
+                  <Label htmlFor="dbHost" className="text-right">
+                    Host
+                  </Label>
+                  <Input
+                    id="dbHost"
+                    value={dbHost}
+                    onChange={(e) => setDbHost(e.target.value)}
+                    className="col-span-3"
+                    placeholder="e.g., db.example.com"
+                  />
+                </div>
+              </>
             )}
           </div>
           <DialogFooter>

@@ -48,6 +48,12 @@ export type VaultItem = {
   icon: keyof typeof iconMap;
   strength?: 'Weak' | 'Fair' | 'Good' | 'Strong';
   password?: string;
+  note?: string;
+  apiKey?: string;
+  dbHost?: string;
+  cardNumber?: string;
+  cardExpiry?: string;
+  cardCvv?: string;
 };
 
 export const vaultItems: VaultItem[] = [
@@ -55,9 +61,9 @@ export const vaultItems: VaultItem[] = [
   { id: '2', type: 'Password', name: 'Facebook', user: 'john.doe', lastModified: '5 hours ago', icon: 'Facebook', strength: 'Good' },
   { id: '3', type: 'Password', name: 'Twitter', user: '@johndoe', lastModified: '1 week ago', icon: 'Twitter', strength: 'Fair' },
   { id: '4', type: 'Password', name: 'Amazon Prime', user: 'john.doe@email.com', lastModified: '3 months ago', icon: 'ShoppingCart', strength: 'Strong' },
-  { id: '5', type: 'Credit Card', name: 'Personal Visa **** 4242', user: 'John Doe', lastModified: '1 month ago', icon: 'CreditCard' },
+  { id: '5', type: 'Credit Card', name: 'Personal Visa', user: 'John Doe', lastModified: '1 month ago', icon: 'CreditCard', cardNumber: '************4242' },
   { id: '6', type: 'Password', name: 'Netflix', user: 'john.doe@email.com', lastModified: '1 day ago', icon: 'Clapperboard', strength: 'Weak' },
-  { id: '7', type: 'API Key', name: 'Personal Project API', user: 'john.doe', lastModified: '6 days ago', icon: 'Code' },
+  { id: '7', type: 'API Key', name: 'Personal Project API', user: 'john.doe', lastModified: '6 days ago', icon: 'Code', apiKey: 'sk_live_...xyz' },
   { id: '8', type: 'Password', name: 'Spotify', user: 'johndoe123', lastModified: '2 weeks ago', icon: 'Music', strength: 'Good' },
 ];
 

@@ -71,6 +71,21 @@ export function VaultCard({ item }: VaultCardProps) {
     }
   };
 
+  const renderDescription = () => {
+    switch(item.type) {
+      case 'Password':
+      case 'API Key':
+      case 'Database':
+        return item.user ? `Username: ${item.user}` : 'No username';
+      case 'Credit Card':
+        return item.cardNumber ? `Card ending in ${item.cardNumber.slice(-4)}` : 'No card number';
+      case 'Secure Note':
+        return item.note ? `${item.note.substring(0, 30)}...` : 'Empty note';
+      default:
+        return `Username: ${item.user}`;
+    }
+  }
+
   const Icon = iconMap[item.icon] || ShieldAlert;
   const strengthValue = item.strength ? getStrength(item.strength) : undefined;
   const strengthColor = item.strength
@@ -80,16 +95,16 @@ export function VaultCard({ item }: VaultCardProps) {
   return (
     <Card className="flex flex-col transition-all hover:shadow-md hover:border-primary/50">
       <CardHeader className="flex flex-row items-center justify-between p-4">
-        <div className="flex items-center gap-4">
-          <Icon className="h-6 w-6 text-accent" />
-          <div className="grid gap-1">
-            <CardTitle className="text-base font-medium">{item.name}</CardTitle>
-            <CardDescription className="text-xs">
-              {item.type === 'Credit Card' ? `Card ending in ${item.user.slice(-4)}` : `Username: ${item.user}`}
+        <div className="flex items-center gap-4 overflow-hidden">
+          <Icon className="h-6 w-6 shrink-0 text-accent" />
+          <div className="grid gap-1 overflow-hidden">
+            <CardTitle className="truncate text-base font-medium">{item.name}</CardTitle>
+            <CardDescription className="truncate text-xs">
+              {renderDescription()}
             </CardDescription>
           </div>
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex shrink-0 items-center gap-2">
           {item.type === 'Password' && item.strength && (
             <div className="hidden items-center gap-2 md:flex">
               <span className="text-xs text-muted-foreground">
