@@ -4,7 +4,7 @@ import { useParams } from 'next/navigation';
 import { vaultItems, iconMap } from '@/lib/data';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { ArrowLeft, Edit, Trash2, Eye, EyeOff, Copy } from 'lucide-react';
+import { ArrowLeft, Edit, Trash2, Eye, EyeOff, Copy, Wifi, Database } from 'lucide-react';
 import Link from 'next/link';
 import { useState } from 'react';
 import { useToast } from '@/hooks/use-toast';
@@ -90,48 +90,60 @@ export default function ItemDetailPage() {
   const renderDetails = () => {
     switch (item.type) {
       case 'Password':
-        return (
-          <>
-            {item.user && <><DetailField label="Username" value={item.user} /><Separator /></>}
-            {item.password && <DetailField label="Password" value={item.password} isSensitive field="password" />}
-          </>
-        );
-      case 'Credit Card':
-        return (
-          <>
-            <DetailField label="Card Number" value={item.cardNumber} />
-            <Separator />
-            <DetailField label="Expiry" value={item.cardExpiry} />
-            <Separator />
-            <DetailField label="CVV" value={item.cardCvv} isSensitive field="cvv" />
-          </>
-        );
       case 'API Key':
         return (
-          <>
+          <div className="divide-y divide-border">
             {item.user && <><DetailField label="Username" value={item.user} /><Separator /></>}
-            <DetailField label="API Key" value={item.apiKey} isSensitive field="apiKey" />
-          </>
+            {item.password && <DetailField label="Password" value={item.password} isSensitive field="password" />}
+            {item.apiKey && <DetailField label="API Key" value={item.apiKey} isSensitive field="apiKey" />}
+          </div>
+        );
+       case 'Credit Card':
+        return (
+          <div className="flex flex-col gap-6">
+            <div className="relative w-full max-w-sm rounded-xl bg-gradient-to-br from-primary via-blue-800 to-indigo-900 p-6 text-primary-foreground shadow-lg">
+              <div className="flex justify-between items-start">
+                <div className='flex flex-col'>
+                  <span className="text-xs opacity-80">Credit Card</span>
+                  <span className="font-semibold">{item.name}</span>
+                </div>
+                <Wifi className="h-6 w-6 opacity-90" />
+              </div>
+              <div className="mt-8 font-mono text-xl tracking-widest">
+                {item.cardNumber?.replace(/(.{4})/g, '$1 ').trim()}
+              </div>
+              <div className="mt-6 flex justify-between items-end">
+                <div>
+                  <span className="text-xs opacity-80">Card Holder</span>
+                  <p className="font-medium">{item.user}</p>
+                </div>
+                <div>
+                  <span className="text-xs opacity-80">Expires</span>
+                  <p className="font-medium">{item.cardExpiry}</p>
+                </div>
+              </div>
+            </div>
+            <div className="divide-y divide-border rounded-md border">
+              <DetailField label="Card Number" value={item.cardNumber} />
+              <DetailField label="CVV" value={item.cardCvv} isSensitive field="cvv" />
+            </div>
+          </div>
         );
       case 'Database':
         return (
-          <>
-            <DetailField label="Username" value={item.user} />
-            <Separator />
-            <DetailField label="Password" value={item.password} isSensitive field="password" />
-            <Separator />
+          <div className='divide-y divide-border'>
             <DetailField label="Host" value={item.dbHost} />
-          </>
+            <DetailField label="Username" value={item.user} />
+            <DetailField label="Password" value={item.password} isSensitive field="password" />
+          </div>
         );
       case 'Secure Note':
         return (
-          <div className="py-4">
-             <div className="flex justify-between items-start">
-              <pre className="whitespace-pre-wrap m-0 p-0 bg-transparent font-sans">{item.note}</pre>
-              <Button variant="ghost" size="icon" className="h-8 w-8 shrink-0 -mt-2" onClick={() => handleCopy(item.note, 'Note')}>
+          <div className="relative rounded-lg border bg-amber-50/50 p-6 font-mono text-sm leading-relaxed text-stone-800 dark:bg-stone-900/50 dark:text-stone-200">
+             <Button variant="ghost" size="icon" className="absolute top-2 right-2 h-8 w-8" onClick={() => handleCopy(item.note, 'Note')}>
                   <Copy className="h-4 w-4" />
               </Button>
-            </div>
+              <pre className="whitespace-pre-wrap font-sans bg-transparent p-0 m-0">{item.note}</pre>
           </div>
         );
       case 'Secret File':
@@ -171,7 +183,7 @@ export default function ItemDetailPage() {
                 </Button>
             </div>
         </CardHeader>
-        <CardContent className="space-y-0 text-sm px-6 pt-2 divide-y divide-border">
+        <CardContent className="space-y-0 text-sm px-6 pt-2">
           {renderDetails()}
         </CardContent>
       </Card>
