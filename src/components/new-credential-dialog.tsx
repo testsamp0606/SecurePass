@@ -53,6 +53,8 @@ export function NewCredentialDialog({
   const [note, setNote] = useState('');
   const [apiKey, setApiKey] = useState('');
   const [dbHost, setDbHost] = useState('');
+  const [dbPort, setDbPort] = useState<number | ''>('');
+  const [dbServiceId, setDbServiceId] = useState('');
   const [cardNumber, setCardNumber] = useState('');
   const [cardExpiry, setCardExpiry] = useState('');
   const [cardCvv, setCardCvv] = useState('');
@@ -80,6 +82,8 @@ export function NewCredentialDialog({
     setNote('');
     setApiKey('');
     setDbHost('');
+    setDbPort('');
+    setDbServiceId('');
     setCardNumber('');
     setCardExpiry('');
     setCardCvv('');
@@ -108,7 +112,7 @@ export function NewCredentialDialog({
         credentialData = { ...credentialData, apiKey, password };
         break;
       case 'Database':
-        credentialData = { ...credentialData, dbHost, password };
+        credentialData = { ...credentialData, dbHost, password, dbPort: dbPort ? Number(dbPort) : undefined, dbServiceId };
         break;
       case 'Credit Card':
         credentialData = { ...credentialData, user: name, cardNumber, cardExpiry, cardCvv };
@@ -354,6 +358,31 @@ export function NewCredentialDialog({
                     onChange={(e) => setDbHost(e.target.value)}
                     className="col-span-3"
                     placeholder="e.g., db.example.com"
+                  />
+                </div>
+                <div className="grid grid-cols-4 items-center gap-4">
+                  <Label htmlFor="dbPort" className="text-right">
+                    Port
+                  </Label>
+                  <Input
+                    id="dbPort"
+                    type="number"
+                    value={dbPort}
+                    onChange={(e) => setDbPort(e.target.value === '' ? '' : Number(e.target.value))}
+                    className="col-span-3"
+                    placeholder="e.g., 5432"
+                  />
+                </div>
+                 <div className="grid grid-cols-4 items-center gap-4">
+                  <Label htmlFor="dbServiceId" className="text-right">
+                    Service ID
+                  </Label>
+                  <Input
+                    id="dbServiceId"
+                    value={dbServiceId}
+                    onChange={(e) => setDbServiceId(e.target.value)}
+                    className="col-span-3"
+                    placeholder="e.g., bxd-123-ax"
                   />
                 </div>
               </>

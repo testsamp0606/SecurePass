@@ -41,9 +41,9 @@ export default function ItemDetailPage() {
     setVisibility(prev => ({ ...prev, [field]: !prev[field] }));
   };
 
-  const handleCopy = (value: string | undefined, fieldName: string) => {
+  const handleCopy = (value: string | undefined | number, fieldName: string) => {
     if (!value) return;
-    navigator.clipboard.writeText(value);
+    navigator.clipboard.writeText(String(value));
     toast({
       title: 'Copied to clipboard!',
       description: `${fieldName} has been copied to your clipboard.`,
@@ -57,27 +57,28 @@ export default function ItemDetailPage() {
     field,
   }: {
     label: string;
-    value: string | undefined;
+    value: string | undefined | number;
     isSensitive?: boolean;
     field?: keyof typeof visibility;
   }) => {
     if (!value) return null;
 
     const isVisible = field ? visibility[field] : false;
+    const valueString = String(value);
 
     return (
       <div className="flex items-center justify-between py-3">
         <span className="text-sm font-medium text-muted-foreground">{label}</span>
         <div className="flex items-center gap-2">
             <span className="font-mono text-sm">
-                {isSensitive ? (isVisible ? value : '•'.repeat(value.length)) : value}
+                {isSensitive ? (isVisible ? valueString : '•'.repeat(valueString.length)) : valueString}
             </span>
             {isSensitive && field && (
                 <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => toggleVisibility(field)}>
                     {isVisible ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
                 </Button>
             )}
-            <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => handleCopy(value, label)}>
+            <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => handleCopy(valueString, label)}>
                 <Copy className="h-4 w-4" />
             </Button>
         </div>
@@ -134,6 +135,8 @@ export default function ItemDetailPage() {
         return (
           <div className='divide-y divide-border rounded-md border px-4'>
             <DetailField label="Host" value={item.dbHost} />
+            <DetailField label="Port" value={item.dbPort} />
+            <DetailField label="Service ID" value={item.dbServiceId} />
             <DetailField label="Username" value={item.user} />
             <DetailField label="Password" value={item.password} isSensitive field="password" />
           </div>

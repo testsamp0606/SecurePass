@@ -53,6 +53,8 @@ export type VaultItem = {
   note?: string;
   apiKey?: string;
   dbHost?: string;
+  dbPort?: number;
+  dbServiceId?: string;
   cardNumber?: string;
   cardExpiry?: string;
   cardCvv?: string;
@@ -68,7 +70,7 @@ export const vaultItems: VaultItem[] = [
   { id: '7', type: 'API Key', name: 'Personal Project API', user: 'john.doe', lastModified: '2024-07-23T09:15:00Z', icon: 'Code', apiKey: 'sk_live_...xyz' },
   { id: '8', type: 'Password', name: 'Spotify', user: 'johndoe123', lastModified: '2024-07-15T20:00:00Z', icon: 'Music', strength: 'Good', password: 'password123' },
   { id: '9', type: 'Secure Note', name: 'Server SSH Credentials', user: '', note: 'Private key for personal server access...', lastModified: '2024-07-25T14:20:00Z', icon: 'FileText' },
-  { id: '10', type: 'Database', name: 'Staging DB', user: 'staging_user', dbHost: 'staging.db.example.com', password: 'dbPassword123', lastModified: '2024-07-20T17:00:00Z', icon: 'Database', strength: 'Strong' },
+  { id: '10', type: 'Database', name: 'Staging DB', user: 'staging_user', dbHost: 'staging.db.example.com', dbPort: 5432, dbServiceId: 'bxd-123-ax', password: 'dbPassword123', lastModified: '2024-07-20T17:00:00Z', icon: 'Database', strength: 'Strong' },
   { id: '11', type: 'API Key', name: 'OpenAI API Key', user: 'Personal', apiKey: 'sk-proj-...1234', lastModified: '2024-07-26T11:00:00Z', icon: 'Cloud' },
   { id: '12', type: 'Credit Card', name: 'Business Amex', user: 'John Doe', lastModified: '2024-05-10T10:00:00Z', icon: 'CreditCard', cardNumber: '************1005', cardExpiry: '09/25', cardCvv: '456' },
   { id: '13', type: 'Secret File', name: 'Passport Scan', user: 'passport_scan.pdf', lastModified: '2024-07-18T13:00:00Z', icon: 'File' },
