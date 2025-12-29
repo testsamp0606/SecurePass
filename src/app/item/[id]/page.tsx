@@ -1,6 +1,6 @@
 'use client';
 
-import { useParams } from 'next/navigation';
+import { useParams, useRouter } from 'next/navigation';
 import { vaultItems, iconMap } from '@/lib/data';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -12,6 +12,7 @@ import { Separator } from '@/components/ui/separator';
 
 export default function ItemDetailPage() {
   const params = useParams();
+  const router = useRouter();
   const id = params.id as string;
   const item = vaultItems.find((i) => i.id === id);
   const [visibility, setVisibility] = useState({
@@ -160,10 +161,8 @@ export default function ItemDetailPage() {
   return (
     <div className="flex flex-col gap-8">
         <div className="flex items-center gap-4">
-             <Button asChild variant="outline" size="icon">
-                <Link href="/">
-                    <ArrowLeft className="h-4 w-4" />
-                </Link>
+             <Button variant="outline" size="icon" onClick={() => router.back()}>
+                <ArrowLeft className="h-4 w-4" />
             </Button>
             <h1 className="font-headline text-3xl font-bold tracking-tight">
                 {item.name}
