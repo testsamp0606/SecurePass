@@ -4,7 +4,7 @@ import { useParams } from 'next/navigation';
 import { vaultItems, iconMap } from '@/lib/data';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { ArrowLeft, Edit, Trash2, Eye, EyeOff, Copy, Wifi, Database } from 'lucide-react';
+import { ArrowLeft, Edit, Trash2, Eye, EyeOff, Copy, Wifi } from 'lucide-react';
 import Link from 'next/link';
 import { useState } from 'react';
 import { useToast } from '@/hooks/use-toast';
@@ -92,8 +92,8 @@ export default function ItemDetailPage() {
       case 'Password':
       case 'API Key':
         return (
-          <div className="divide-y divide-border">
-            {item.user && <><DetailField label="Username" value={item.user} /><Separator /></>}
+          <div className="divide-y divide-border rounded-md border px-4">
+            {item.user && <DetailField label="Username" value={item.user} />}
             {item.password && <DetailField label="Password" value={item.password} isSensitive field="password" />}
             {item.apiKey && <DetailField label="API Key" value={item.apiKey} isSensitive field="apiKey" />}
           </div>
@@ -101,7 +101,7 @@ export default function ItemDetailPage() {
        case 'Credit Card':
         return (
           <div className="flex flex-col gap-6">
-            <div className="relative w-full max-w-sm rounded-xl bg-gradient-to-br from-primary via-blue-800 to-indigo-900 p-6 text-primary-foreground shadow-lg">
+            <div className="relative w-full max-w-sm rounded-xl bg-gradient-to-br from-primary via-blue-800 to-indigo-900 p-6 text-primary-foreground shadow-lg self-center">
               <div className="flex justify-between items-start">
                 <div className='flex flex-col'>
                   <span className="text-xs opacity-80">Credit Card</span>
@@ -123,7 +123,7 @@ export default function ItemDetailPage() {
                 </div>
               </div>
             </div>
-            <div className="divide-y divide-border rounded-md border">
+            <div className="divide-y divide-border rounded-md border px-4">
               <DetailField label="Card Number" value={item.cardNumber} />
               <DetailField label="CVV" value={item.cardCvv} isSensitive field="cvv" />
             </div>
@@ -131,7 +131,7 @@ export default function ItemDetailPage() {
         );
       case 'Database':
         return (
-          <div className='divide-y divide-border'>
+          <div className='divide-y divide-border rounded-md border px-4'>
             <DetailField label="Host" value={item.dbHost} />
             <DetailField label="Username" value={item.user} />
             <DetailField label="Password" value={item.password} isSensitive field="password" />
@@ -139,7 +139,7 @@ export default function ItemDetailPage() {
         );
       case 'Secure Note':
         return (
-          <div className="relative rounded-lg border bg-amber-50/50 p-6 font-mono text-sm leading-relaxed text-stone-800 dark:bg-stone-900/50 dark:text-stone-200">
+          <div className="relative rounded-lg border bg-amber-50/50 p-6 font-sans text-sm leading-relaxed text-stone-800 dark:bg-stone-900/50 dark:text-stone-200">
              <Button variant="ghost" size="icon" className="absolute top-2 right-2 h-8 w-8" onClick={() => handleCopy(item.note, 'Note')}>
                   <Copy className="h-4 w-4" />
               </Button>
@@ -147,7 +147,11 @@ export default function ItemDetailPage() {
           </div>
         );
       case 'Secret File':
-        return <DetailField label="File Name" value={item.user} />;
+        return (
+          <div className="divide-y divide-border rounded-md border px-4">
+            <DetailField label="File Name" value={item.user} />
+          </div>
+        );
       default:
         return null;
     }
@@ -166,7 +170,7 @@ export default function ItemDetailPage() {
             </h1>
         </div>
       <Card>
-        <CardHeader className="flex flex-row items-center justify-between">
+        <CardHeader className="flex flex-row items-start sm:items-center justify-between">
             <div className='flex items-center gap-4'>
                 {Icon && <Icon className="h-8 w-8 text-accent" />}
                 <div>
@@ -174,7 +178,7 @@ export default function ItemDetailPage() {
                     <CardDescription>Type: {item.type} | Last Modified: {item.lastModified}</CardDescription>
                 </div>
             </div>
-            <div className="flex gap-2">
+            <div className="flex gap-2 mt-4 sm:mt-0">
                 <Button variant="outline">
                     <Edit className="mr-2 h-4 w-4" /> Edit
                 </Button>
@@ -183,7 +187,7 @@ export default function ItemDetailPage() {
                 </Button>
             </div>
         </CardHeader>
-        <CardContent className="space-y-0 text-sm px-6 pt-2">
+        <CardContent className="space-y-4 text-sm px-6 pt-2 pb-6">
           {renderDetails()}
         </CardContent>
       </Card>
