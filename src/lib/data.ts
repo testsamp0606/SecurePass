@@ -74,6 +74,9 @@ export const vaultItems: VaultItem[] = [
   { id: '11', type: 'API Key', name: 'OpenAI API Key', user: 'Personal', apiKey: 'sk-proj-...1234', lastModified: '2024-07-26T11:00:00Z', icon: 'Cloud' },
   { id: '12', type: 'Credit Card', name: 'Business Amex', user: 'John Doe', lastModified: '2024-05-10T10:00:00Z', icon: 'CreditCard', cardNumber: '************1005', cardExpiry: '09/25', cardCvv: '456' },
   { id: '13', type: 'Secret File', name: 'Passport Scan', user: 'passport_scan.pdf', lastModified: '2024-07-18T13:00:00Z', icon: 'File' },
+  { id: '14', type: 'Password', name: 'Gmail', user: 'john.doe@work.com', lastModified: '2024-07-29T11:00:00Z', icon: 'Building', strength: 'Strong', password: 'workPassword' },
+  { id: '15', type: 'Password', name: 'Netflix', user: 'jane.doe@email.com', lastModified: '2024-07-29T18:46:00Z', icon: 'Clapperboard', strength: 'Good', password: 'anotherPassword' },
+  { id: '16', type: 'API Key', name: 'OpenAI API Key', user: 'Work Team', apiKey: 'sk-proj-...5678', lastModified: '2024-07-28T12:00:00Z', icon: 'Cloud' },
 ];
 
 export type TeamMember = {
