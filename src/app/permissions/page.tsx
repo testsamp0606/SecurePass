@@ -86,8 +86,8 @@ export default function PermissionsPage() {
                 onChange={(e) => setSearchTerm(e.target.value)}
               />
             </div>
-            <Tabs value={roleFilter} onValueChange={setRoleFilter}>
-              <TabsList className="grid w-full grid-cols-3 sm:grid-cols-5 h-auto sm:h-10">
+            <Tabs value={roleFilter} onValueChange={setRoleFilter} className="w-full overflow-x-auto sm:w-auto">
+              <TabsList>
                 {roles.map((role) => (
                   <TabsTrigger key={role} value={role}>{role}</TabsTrigger>
                 ))}
