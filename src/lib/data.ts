@@ -80,7 +80,7 @@ export type TeamMember = {
   id: string;
   name: string;
   email: string;
-  role: 'Admin' | 'Manager' | 'User';
+  role: 'Admin' | 'Manager' | 'User' | 'Read-only';
   avatarUrl: string;
 };
 
@@ -89,7 +89,7 @@ export const teamMembers: TeamMember[] = [
   { id: '2', name: 'Jane Smith', email: 'jane.smith@email.com', role: 'Manager', avatarUrl: 'https://picsum.photos/seed/user2/40/40' },
   { id: '3', name: 'Peter Jones', email: 'peter.jones@email.com', role: 'User', avatarUrl: 'https://picsum.photos/seed/user3/40/40' },
   { id: '4', name: 'Mary Johnson', email: 'mary.johnson@email.com', role: 'User', avatarUrl: 'https://picsum.photos/seed/user4/40/40' },
-  { id: '5', name: 'David Williams', email: 'david.williams@email.com', role: 'User', avatarUrl: 'https://picsum.photos/seed/user5/40/40' },
+  { id: '5', name: 'David Williams', email: 'david.williams@email.com', role: 'Read-only', avatarUrl: 'https://picsum.photos/seed/user5/40/40' },
 ];
 
 export type AuditLog = {

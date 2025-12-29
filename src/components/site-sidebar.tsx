@@ -16,6 +16,7 @@ import {
   Code,
   Database,
   File,
+  ShieldAlert,
 } from 'lucide-react';
 
 import {
@@ -39,6 +40,7 @@ export function SiteSidebar() {
     { href: '/teams', label: 'Team Management', icon: Users },
     { href: '/audit-trail', label: 'Audit Trail', icon: History },
     { href: '/security-tools', label: 'Security Tools', icon: ShieldCheck },
+    { href: '/permissions', label: 'Permissions', icon: ShieldAlert },
   ];
   
   const categoryItems = [
