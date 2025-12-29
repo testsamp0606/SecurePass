@@ -26,6 +26,7 @@ import { iconMap } from '@/lib/data';
 import { useToast } from '@/hooks/use-toast';
 import React from 'react';
 import { Progress } from './ui/progress';
+import Link from 'next/link';
 
 interface VaultCardProps {
   item: VaultItem;
@@ -34,7 +35,9 @@ interface VaultCardProps {
 export function VaultCard({ item }: VaultCardProps) {
   const { toast } = useToast();
 
-  const handleBreachCheck = () => {
+  const handleBreachCheck = (e: React.MouseEvent) => {
+    e.stopPropagation();
+    e.preventDefault();
     toast({
       title: 'Breach Scan Complete',
       description: `No breaches found for "${item.name}".`,
@@ -95,58 +98,65 @@ export function VaultCard({ item }: VaultCardProps) {
     : 'bg-muted';
 
   return (
-    <Card className="flex flex-col transition-all hover:shadow-md hover:border-primary/50">
-      <CardHeader className="flex flex-row items-center justify-between p-4">
-        <div className="flex items-center gap-4 overflow-hidden">
-          <Icon className="h-6 w-6 shrink-0 text-accent" />
-          <div className="grid gap-1 overflow-hidden">
-            <CardTitle className="truncate text-base font-medium">{item.name}</CardTitle>
-            <CardDescription className="truncate text-xs">
-              {renderDescription()}
-            </CardDescription>
-          </div>
-        </div>
-        <div className="flex shrink-0 items-center gap-2">
-          {item.type === 'Password' && item.strength && (
-            <div className="hidden items-center gap-2 md:flex">
-              <span className="text-xs text-muted-foreground">
-                {item.strength}
-              </span>
-              <Progress
-                value={strengthValue}
-                className={`h-1.5 w-20 ${strengthColor}`}
-              />
+    <Link href={`/item/${item.id}`} passHref>
+      <Card className="flex flex-col transition-all hover:shadow-md hover:border-primary/50 h-full cursor-pointer">
+        <CardHeader className="flex flex-row items-center justify-between p-4">
+          <div className="flex items-center gap-4 overflow-hidden">
+            <Icon className="h-6 w-6 shrink-0 text-accent" />
+            <div className="grid gap-1 overflow-hidden">
+              <CardTitle className="truncate text-base font-medium">{item.name}</CardTitle>
+              <CardDescription className="truncate text-xs">
+                {renderDescription()}
+              </CardDescription>
             </div>
-          )}
-          <DropdownMenu>
-            <DropdownMenuTrigger asChild>
-              <Button size="icon" variant="ghost" className="h-8 w-8">
-                <MoreHorizontal className="h-4 w-4" />
-                <span className="sr-only">More</span>
-              </Button>
-            </DropdownMenuTrigger>
-            <DropdownMenuContent align="end">
-              <DropdownMenuItem>
-                <Eye className="mr-2 h-4 w-4" />
-                View Secret
-              </DropdownMenuItem>
-              <DropdownMenuItem>
-                <Edit className="mr-2 h-4 w-4" />
-                Edit
-              </DropdownMenuItem>
-              <DropdownMenuItem onClick={handleBreachCheck}>
-                <ShieldAlert className="mr-2 h-4 w-4" />
-                Check for Breaches
-              </DropdownMenuItem>
-              <DropdownMenuSeparator />
-              <DropdownMenuItem className="text-destructive">
-                <Trash2 className="mr-2 h-4 w-4" />
-                Delete
-              </DropdownMenuItem>
-            </DropdownMenuContent>
-          </DropdownMenu>
-        </div>
-      </CardHeader>
-    </Card>
+          </div>
+          <div className="flex shrink-0 items-center gap-2">
+            {item.type === 'Password' && item.strength && (
+              <div className="hidden items-center gap-2 md:flex">
+                <span className="text-xs text-muted-foreground">
+                  {item.strength}
+                </span>
+                <Progress
+                  value={strengthValue}
+                  className={`h-1.5 w-20 ${strengthColor}`}
+                />
+              </div>
+            )}
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <Button 
+                  size="icon" 
+                  variant="ghost" 
+                  className="h-8 w-8"
+                  onClick={(e) => { e.stopPropagation(); e.preventDefault(); }}
+                >
+                  <MoreHorizontal className="h-4 w-4" />
+                  <span className="sr-only">More</span>
+                </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end">
+                <DropdownMenuItem onSelect={(e) => { e.stopPropagation(); e.preventDefault(); /* Logic for view */ }}>
+                  <Eye className="mr-2 h-4 w-4" />
+                  View Secret
+                </DropdownMenuItem>
+                <DropdownMenuItem onSelect={(e) => { e.stopPropagation(); e.preventDefault(); /* Logic for edit */ }}>
+                  <Edit className="mr-2 h-4 w-4" />
+                  Edit
+                </DropdownMenuItem>
+                <DropdownMenuItem onSelect={handleBreachCheck}>
+                  <ShieldAlert className="mr-2 h-4 w-4" />
+                  Check for Breaches
+                </DropdownMenuItem>
+                <DropdownMenuSeparator />
+                <DropdownMenuItem className="text-destructive" onSelect={(e) => { e.stopPropagation(); e.preventDefault(); /* Logic for delete */ }}>
+                  <Trash2 className="mr-2 h-4 w-4" />
+                  Delete
+                </DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
+          </div>
+        </CardHeader>
+      </Card>
+    </Link>
   );
 }
