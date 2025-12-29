@@ -30,6 +30,15 @@ interface NewCredentialDialogProps {
   defaultType?: VaultItem['type'];
 }
 
+const typeToIconMap: Record<VaultItem['type'], keyof typeof iconMap> = {
+  'Password': 'KeyRound',
+  'Secure Note': 'FileText',
+  'Credit Card': 'CreditCard',
+  'API Key': 'Code',
+  'Database': 'Database',
+  'Secret File': 'File',
+};
+
 export function NewCredentialDialog({
   isOpen,
   onOpenChange,
@@ -40,7 +49,7 @@ export function NewCredentialDialog({
   const [type, setType] = useState<VaultItem['type']>(defaultType);
   const [user, setUser] = useState('');
   const [password, setPassword] = useState('');
-  const [icon, setIcon] = useState<keyof typeof iconMap>('KeyRound');
+  const [icon, setIcon] = useState<keyof typeof iconMap>(typeToIconMap[defaultType]);
   const [note, setNote] = useState('');
   const [apiKey, setApiKey] = useState('');
   const [dbHost, setDbHost] = useState('');
@@ -52,8 +61,14 @@ export function NewCredentialDialog({
   useEffect(() => {
     if (isOpen) {
         setType(defaultType);
+        setIcon(typeToIconMap[defaultType]);
     }
   }, [isOpen, defaultType]);
+
+  const handleTypeChange = (newType: VaultItem['type']) => {
+    setType(newType);
+    setIcon(typeToIconMap[newType]);
+  }
 
 
   const resetForm = () => {
@@ -61,7 +76,7 @@ export function NewCredentialDialog({
     setType(defaultType);
     setUser('');
     setPassword('');
-    setIcon('KeyRound');
+    setIcon(typeToIconMap[defaultType]);
     setNote('');
     setApiKey('');
     setDbHost('');
@@ -138,7 +153,7 @@ export function NewCredentialDialog({
               </Label>
               <Select
                 value={type}
-                onValueChange={(value) => setType(value as VaultItem['type'])}
+                onValueChange={(value) => handleTypeChange(value as VaultItem['type'])}
               >
                 <SelectTrigger className="col-span-3">
                   <SelectValue placeholder="Select a type" />
