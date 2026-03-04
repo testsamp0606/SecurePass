@@ -31,16 +31,18 @@ import {
   SidebarGroupLabel,
   SidebarSeparator,
 } from '@/components/ui/sidebar';
+import { useAuthUser } from '@/hooks/use-auth-user';
 
 export function SiteSidebar() {
   const pathname = usePathname();
+  const { isAdmin } = useAuthUser();
 
   const menuItems = [
     { href: '/', label: 'Dashboard', icon: LayoutDashboard },
-    { href: '/teams', label: 'Team Management', icon: Users },
+    { href: '/teams', label: 'Team Management', icon: Users, adminOnly: true },
     { href: '/audit-trail', label: 'Audit Trail', icon: History },
     { href: '/security-tools', label: 'Security Tools', icon: ShieldCheck },
-    { href: '/permissions', label: 'Permissions', icon: ShieldAlert },
+    { href: '/permissions', label: 'Permissions', icon: ShieldAlert, adminOnly: true },
   ];
   
   const categoryItems = [
@@ -52,6 +54,8 @@ export function SiteSidebar() {
     { href: '/category/Secret File', label: 'Secret Files', icon: File },
   ];
 
+  const visibleMenuItems = menuItems.filter(item => !item.adminOnly || isAdmin);
+
   return (
     <Sidebar collapsible="icon">
       <SidebarHeader className="group-data-[collapsible=icon]:justify-center">
@@ -62,7 +66,7 @@ export function SiteSidebar() {
       </SidebarHeader>
       <SidebarContent>
         <SidebarMenu>
-          {menuItems.map((item) => (
+          {visibleMenuItems.map((item) => (
             <SidebarMenuItem key={item.href}>
               <Link href={item.href} passHref>
                 <SidebarMenuButton

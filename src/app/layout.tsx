@@ -6,6 +6,7 @@ import { SiteHeader } from '@/components/site-header';
 import { Toaster } from '@/components/ui/toaster';
 import { ThemeProvider } from '@/components/theme-provider';
 import { FirebaseClientProvider } from '@/firebase';
+import { AuthGuard } from '@/components/auth-guard';
 
 export const metadata: Metadata = {
   title: 'SecurePass',
@@ -35,13 +36,15 @@ export default function RootLayout({
             disableTransitionOnChange
         >
           <FirebaseClientProvider>
-            <SidebarProvider>
-              <SiteSidebar />
-              <SidebarInset>
-                <SiteHeader />
-                <main className="p-4 lg:p-6">{children}</main>
-              </SidebarInset>
-            </SidebarProvider>
+            <AuthGuard>
+              <SidebarProvider>
+                <SiteSidebar />
+                <SidebarInset>
+                  <SiteHeader />
+                  <main className="p-4 lg:p-6">{children}</main>
+                </SidebarInset>
+              </SidebarProvider>
+            </AuthGuard>
             <Toaster />
           </FirebaseClientProvider>
         </ThemeProvider>
