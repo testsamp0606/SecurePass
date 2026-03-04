@@ -54,7 +54,7 @@ export default function LoginPage() {
           throw new Error('Passwords do not match');
         }
         await createUserWithEmailAndPassword(auth, email, password);
-        toast({ title: 'Account created!', description: 'Welcome to SecurePass.' });
+        toast({ title: 'Account created!', description: 'Welcome to Secure Pass.' });
       } else if (mode === 'forgot') {
         await sendPasswordResetEmail(auth, email);
         toast({ title: 'Email sent', description: 'Check your inbox for password reset instructions.' });
@@ -105,19 +105,24 @@ export default function LoginPage() {
 
   const descriptions = {
     signin: 'Enter your credentials to access your secure vault',
-    signup: 'Join SecurePass to manage your secrets safely',
+    signup: 'Join Secure Pass to manage your secrets safely',
     forgot: 'Enter your email to receive a recovery link'
   };
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-muted/30 px-4">
+    <div className="flex min-h-screen flex-col items-center justify-center bg-muted/30 px-4">
+      <div className="mb-8 text-center">
+        <div className="flex justify-center mb-4">
+          <div className="rounded-full bg-primary/10 p-4">
+            <Shield className="h-12 w-12 text-primary" />
+          </div>
+        </div>
+        <h1 className="font-headline text-4xl font-bold tracking-tight text-primary">Secure Pass</h1>
+        <p className="text-muted-foreground mt-2">Enterprise-grade secret management</p>
+      </div>
+
       <Card className="w-full max-w-md shadow-xl border-t-4 border-t-primary">
         <CardHeader className="space-y-1 text-center">
-          <div className="flex justify-center mb-4">
-            <div className="rounded-full bg-primary/10 p-3">
-              <Shield className="h-10 w-10 text-primary" />
-            </div>
-          </div>
           <CardTitle className="font-headline text-3xl font-bold">{titles[mode]}</CardTitle>
           <CardDescription>
             {descriptions[mode]}
