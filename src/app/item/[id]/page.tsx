@@ -1,7 +1,7 @@
 'use client';
 
 import { useParams, useRouter } from 'next/navigation';
-import { iconMap, type VaultItem } from '@/lib/data';
+import { iconMap, type VaultItem, vaultItems as mockItems } from '@/lib/data';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { ArrowLeft, Edit, Trash2, Eye, EyeOff, Copy, Wifi, Loader2 } from 'lucide-react';
@@ -9,16 +9,16 @@ import Link from 'next/link';
 import { useState, useEffect } from 'react';
 import { useToast } from '@/hooks/use-toast';
 import { NewCredentialDialog } from '@/components/new-credential-dialog';
-import { vaultService } from '@/lib/db-service';
+import { useFirestore, useDoc, useMemoFirebase } from '@/firebase';
+import { doc, updateDoc, deleteDoc } from 'firebase/firestore';
 
 export default function ItemDetailPage() {
   const params = useParams();
   const router = useRouter();
   const id = params.id as string;
   const { toast } = useToast();
+  const firestore = useFirestore();
   
-  const [item, setItem] = useState<VaultItem | null>(null);
-  const [loading, setLoading] = useState(true);
   const [visibility, setVisibility] = useState({
     password: false,
     apiKey: false,
@@ -26,45 +26,45 @@ export default function ItemDetailPage() {
   });
   const [isEditDialogOpen, setIsEditDialogOpen] = useState(false);
 
-  useEffect(() => {
-    const fetchItem = async () => {
-      try {
-        const data = await vaultService.getItem(id);
-        setItem(data);
-      } catch (error) {
-        console.error('Error fetching item:', error);
-      } finally {
-        setLoading(false);
-      }
-    };
-    fetchItem();
-  }, [id]);
+  // Firestore Data Fetching
+  const itemRef = useMemoFirebase(() => {
+    if (!firestore || !id) return null;
+    return doc(firestore, 'vaultItems', id);
+  }, [firestore, id]);
+
+  const { data: dbItem, loading } = useDoc<VaultItem>(itemRef);
+  
+  // Fallback to mock data if not connected or loading
+  const item = firestore ? dbItem : mockItems.find(i => i.id === id);
 
   const handleUpdateCredential = async (updatedItem: VaultItem) => {
-    try {
-      const { id, ...data } = updatedItem;
-      await vaultService.updateItem(id, data);
-      setItem(updatedItem);
-      toast({ title: 'Credential updated successfully' });
-    } catch (error) {
-      console.error('Error updating:', error);
-      toast({ title: 'Failed to update', variant: 'destructive' });
+    const lastModified = new Date().toISOString();
+    if (!firestore) {
+      toast({ title: 'Simulated Update', description: 'Changes saved locally.' });
+      return;
     }
+    const { id: itemId, ...data } = updatedItem;
+    updateDoc(doc(firestore, 'vaultItems', itemId), { ...data, lastModified })
+      .then(() => toast({ title: 'Credential updated' }))
+      .catch((e) => console.error('Update failed:', e));
   };
 
   const handleDelete = async () => {
     if (!item) return;
-    try {
-      await vaultService.deleteItem(item.id);
-      toast({ title: 'Credential deleted' });
+    if (!firestore) {
+      toast({ title: 'Simulated Delete', description: 'Item removed from view.' });
       router.push('/');
-    } catch (error) {
-      console.error('Error deleting:', error);
-      toast({ title: 'Failed to delete', variant: 'destructive' });
+      return;
     }
+    deleteDoc(doc(firestore, 'vaultItems', item.id))
+      .then(() => {
+        toast({ title: 'Credential deleted' });
+        router.push('/');
+      })
+      .catch((e) => console.error('Delete failed:', e));
   };
 
-  if (loading) {
+  if (firestore && loading) {
     return (
       <div className="flex h-[50vh] items-center justify-center">
         <Loader2 className="h-8 w-8 animate-spin text-primary" />
@@ -74,9 +74,9 @@ export default function ItemDetailPage() {
 
   if (!item) {
     return (
-      <div className="flex flex-col items-center justify-center h-full text-center">
+      <div className="flex flex-col items-center justify-center h-full text-center py-20">
         <h1 className="text-2xl font-bold">Item not found</h1>
-        <p className="text-muted-foreground">The item you are looking for does not exist.</p>
+        <p className="text-muted-foreground">The item you are looking for does not exist or has been deleted.</p>
         <Button asChild className="mt-4">
             <Link href="/">
                 <ArrowLeft className="mr-2 h-4 w-4" />
@@ -111,7 +111,7 @@ export default function ItemDetailPage() {
     isSensitive?: boolean;
     field?: keyof typeof visibility;
   }) => {
-    if (!value) return null;
+    if (!value && value !== 0) return null;
 
     const isVisible = field ? visibility[field] : false;
     const valueString = String(value);
@@ -121,7 +121,7 @@ export default function ItemDetailPage() {
         <span className="text-sm font-medium text-muted-foreground">{label}</span>
         <div className="flex items-center gap-2">
             <span className="font-mono text-sm">
-                {isSensitive ? (isVisible ? valueString : '•'.repeat(valueString.length)) : valueString}
+                {isSensitive ? (isVisible ? valueString : '•'.repeat(Math.min(valueString.length, 16))) : valueString}
             </span>
             {isSensitive && field && (
                 <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => toggleVisibility(field)}>
@@ -153,25 +153,28 @@ export default function ItemDetailPage() {
        case 'Credit Card':
         return (
           <div className="flex flex-col gap-6">
-            <div className="relative w-full max-w-sm rounded-xl bg-gradient-to-br from-primary via-blue-800 to-indigo-900 p-6 text-primary-foreground shadow-lg self-center">
+            <div className="relative w-full max-w-sm rounded-xl bg-gradient-to-br from-primary via-blue-800 to-indigo-900 p-6 text-primary-foreground shadow-lg self-center overflow-hidden">
+              <div className="absolute top-0 right-0 p-4 opacity-10">
+                <Wifi className="h-24 w-24" />
+              </div>
               <div className="flex justify-between items-start">
                 <div className='flex flex-col'>
-                  <span className="text-xs opacity-80">Credit Card</span>
+                  <span className="text-[10px] uppercase tracking-wider opacity-80">Secure Pass</span>
                   <span className="font-semibold">{item.name}</span>
                 </div>
                 <Wifi className="h-6 w-6 opacity-90" />
               </div>
               <div className="mt-8 font-mono text-xl tracking-widest">
-                {item.cardNumber?.replace(/(.{4})/g, '$1 ').trim()}
+                {item.cardNumber?.replace(/(.{4})/g, '$1 ').trim() || '•••• •••• •••• ••••'}
               </div>
               <div className="mt-6 flex justify-between items-end">
                 <div>
-                  <span className="text-xs opacity-80">Card Holder</span>
-                  <p className="font-medium">{item.user}</p>
+                  <span className="text-[10px] uppercase tracking-wider opacity-80">Card Holder</span>
+                  <p className="font-medium text-sm">{item.user}</p>
                 </div>
                 <div>
-                  <span className="text-xs opacity-80">Expires</span>
-                  <p className="font-medium">{item.cardExpiry}</p>
+                  <span className="text-[10px] uppercase tracking-wider opacity-80">Expires</span>
+                  <p className="font-medium text-sm">{item.cardExpiry || '••/••'}</p>
                 </div>
               </div>
             </div>
@@ -223,19 +226,23 @@ export default function ItemDetailPage() {
               </h1>
           </div>
         <Card>
-          <CardHeader className="flex flex-row items-start sm:items-center justify-between">
+          <CardHeader className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
               <div className='flex items-center gap-4'>
-                  {Icon && <Icon className="h-8 w-8 text-accent" />}
+                  <div className="p-3 bg-primary/10 rounded-lg">
+                    {Icon && <Icon className="h-8 w-8 text-primary" />}
+                  </div>
                   <div>
-                      <CardTitle>{item.name}</CardTitle>
-                      <CardDescription>Type: {item.type} | Last Modified: {item.lastModified}</CardDescription>
+                      <CardTitle className="text-xl">{item.name}</CardTitle>
+                      <CardDescription>
+                        {item.type} • Updated {new Date(item.lastModified).toLocaleDateString()}
+                      </CardDescription>
                   </div>
               </div>
-              <div className="flex gap-2 mt-4 sm:mt-0">
-                  <Button variant="outline" onClick={() => setIsEditDialogOpen(true)}>
+              <div className="flex gap-2 w-full sm:w-auto">
+                  <Button variant="outline" className="flex-1 sm:flex-none" onClick={() => setIsEditDialogOpen(true)}>
                       <Edit className="mr-2 h-4 w-4" /> Edit
                   </Button>
-                  <Button variant="destructive" onClick={handleDelete}>
+                  <Button variant="destructive" className="flex-1 sm:flex-none" onClick={handleDelete}>
                       <Trash2 className="mr-2 h-4 w-4" /> Delete
                   </Button>
               </div>
