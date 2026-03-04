@@ -30,12 +30,11 @@ export function SiteHeader() {
   }, []);
 
   return (
-    <header className="sticky top-0 z-10 flex h-16 items-center gap-4 border-b bg-background px-4 md:px-6">
-      {/* 
-        Container for SidebarTrigger. 
-        We use a stable div to ensure the header structure is identical during hydration.
-      */}
-      <div className="flex items-center justify-center w-8 h-8" suppressHydrationWarning>
+    <header 
+      className="sticky top-0 z-10 flex h-16 items-center gap-4 border-b bg-background px-4 md:px-6"
+      suppressHydrationWarning
+    >
+      <div className="flex items-center justify-center w-8 h-8">
         {mounted && <SidebarTrigger />}
       </div>
       
@@ -49,8 +48,7 @@ export function SiteHeader() {
       </div>
 
       <div className="flex items-center gap-2">
-        {/* Theme Toggle Section */}
-        <div className="flex items-center justify-center w-9 h-9" suppressHydrationWarning>
+        <div className="flex items-center justify-center w-9 h-9">
           {mounted && (
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
@@ -78,7 +76,6 @@ export function SiteHeader() {
           )}
         </div>
 
-        {/* Profile Dropdown Section */}
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
             <Button variant="ghost" className="relative h-9 w-9 rounded-full">
