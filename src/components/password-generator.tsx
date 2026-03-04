@@ -10,7 +10,6 @@ import {
   Card,
   CardContent,
   CardDescription,
-  CardFooter,
   CardHeader,
   CardTitle,
 } from '@/components/ui/card';
@@ -22,7 +21,7 @@ export function PasswordGenerator() {
   const [includeLowercase, setIncludeLowercase] = useState(true);
   const [includeUppercase, setIncludeUppercase] = useState(true);
   const [includeNumbers, setIncludeNumbers] = useState(true);
-  const [includeSymbols, setIncludeSymbols] = useState(true);
+  const [includeSpecial, setIncludeSpecial] = useState(true);
   const [password, setPassword] = useState('');
   const { toast } = useToast();
 
@@ -30,13 +29,13 @@ export function PasswordGenerator() {
     const lower = 'abcdefghijklmnopqrstuvwxyz';
     const upper = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
     const numbers = '0123456789';
-    const symbols = '!@#$%^&*()_+-=[]{}|;:,.<>?';
+    const special = '!@#$%^&*()_+-=[]{}|;:,.<>?';
 
     let charset = '';
     if (includeLowercase) charset += lower;
     if (includeUppercase) charset += upper;
     if (includeNumbers) charset += numbers;
-    if (includeSymbols) charset += symbols;
+    if (includeSpecial) charset += special;
     
     if (charset === '') {
       setPassword('');
@@ -48,7 +47,7 @@ export function PasswordGenerator() {
       newPassword += charset.charAt(Math.floor(Math.random() * charset.length));
     }
     setPassword(newPassword);
-  }, [length, includeLowercase, includeUppercase, includeNumbers, includeSymbols]);
+  }, [length, includeLowercase, includeUppercase, includeNumbers, includeSpecial]);
 
   const handleCopy = () => {
     if (!password) return;
@@ -146,11 +145,11 @@ export function PasswordGenerator() {
             />
           </div>
           <div className="flex items-center justify-between">
-            <Label htmlFor="symbols">Include Symbols</Label>
+            <Label htmlFor="special">Include Special Characters</Label>
             <Switch
-              id="symbols"
-              checked={includeSymbols}
-              onCheckedChange={setIncludeSymbols}
+              id="special"
+              checked={includeSpecial}
+              onCheckedChange={setIncludeSpecial}
             />
           </div>
         </div>
