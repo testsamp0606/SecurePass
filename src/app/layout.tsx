@@ -1,8 +1,5 @@
 import type { Metadata } from 'next';
 import './globals.css';
-import { SidebarProvider, SidebarInset } from '@/components/ui/sidebar';
-import { SiteSidebar } from '@/components/site-sidebar';
-import { SiteHeader } from '@/components/site-header';
 import { Toaster } from '@/components/ui/toaster';
 import { ThemeProvider } from '@/components/theme-provider';
 import { FirebaseClientProvider } from '@/firebase';
@@ -37,13 +34,7 @@ export default function RootLayout({
         >
           <FirebaseClientProvider>
             <AuthGuard>
-              <SidebarProvider>
-                <SiteSidebar />
-                <SidebarInset>
-                  <SiteHeader />
-                  <main className="p-4 lg:p-6">{children}</main>
-                </SidebarInset>
-              </SidebarProvider>
+              {children}
             </AuthGuard>
             <Toaster />
           </FirebaseClientProvider>
