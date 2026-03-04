@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import {
   Table,
   TableBody,
@@ -31,33 +31,38 @@ import {
 } from '@/components/ui/dropdown-menu';
 import { Button } from '@/components/ui/button';
 import { MoreHorizontal, ShieldCheck, Search, Filter, Loader2 } from 'lucide-react';
-import { type TeamMember } from '@/lib/data';
+import { type TeamMember, teamMembers as mockMembers } from '@/lib/data';
 import { Badge } from '@/components/ui/badge';
 import { Input } from '@/components/ui/input';
-import { teamService } from '@/lib/db-service';
+import { useFirestore, useCollection, useMemoFirebase } from '@/firebase';
+import { collection, updateDoc, doc } from 'firebase/firestore';
+import { useToast } from '@/hooks/use-toast';
 
 const roles = ['All', 'Admin', 'Manager', 'User', 'Read-only'];
 
 export default function PermissionsPage() {
-  const [members, setMembers] = useState<TeamMember[]>([]);
-  const [loading, setLoading] = useState(true);
+  const firestore = useFirestore();
+  const { toast } = useToast();
+  
+  const teamQuery = useMemoFirebase(() => {
+    if (!firestore) return null;
+    return collection(firestore, 'teamMembers');
+  }, [firestore]);
+
+  const { data: dbMembers, loading } = useCollection<TeamMember>(teamQuery);
   const [searchTerm, setSearchTerm] = useState('');
   const [roleFilter, setRoleFilter] = useState('All');
 
-  useEffect(() => {
-    const unsubscribe = teamService.subscribeToMembers((fetchedMembers) => {
-      setMembers(fetchedMembers);
-      setLoading(false);
-    });
-    return () => unsubscribe();
-  }, []);
+  const members = firestore ? dbMembers : mockMembers;
 
   const handleRoleChange = async (memberId: string, newRole: TeamMember['role']) => {
-    try {
-      await teamService.updateMemberRole(memberId, newRole);
-    } catch (error) {
-      console.error('Error updating role:', error);
+    if (!firestore) {
+      toast({ title: 'Local update', description: `Role for member ${memberId} changed to ${newRole}` });
+      return;
     }
+    updateDoc(doc(firestore, 'teamMembers', memberId), { role: newRole })
+      .then(() => toast({ title: 'Role updated' }))
+      .catch((e) => console.error('Update role failed:', e));
   };
 
   const filteredMembers = members
@@ -70,7 +75,7 @@ export default function PermissionsPage() {
       member.email.toLowerCase().includes(searchTerm.toLowerCase())
     );
 
-  if (loading) {
+  if (firestore && loading && dbMembers.length === 0) {
     return (
       <div className="flex h-[50vh] items-center justify-center">
         <Loader2 className="h-8 w-8 animate-spin text-primary" />
@@ -135,19 +140,12 @@ export default function PermissionsPage() {
                       <TableCell>
                         <div className="flex items-center gap-3">
                           <Avatar>
-                            <AvatarImage
-                              src={member.avatarUrl}
-                              alt={member.name}
-                            />
-                            <AvatarFallback>
-                              {member.name.charAt(0)}
-                            </AvatarFallback>
+                            <AvatarImage src={member.avatarUrl} alt={member.name} />
+                            <AvatarFallback>{member.name.charAt(0)}</AvatarFallback>
                           </Avatar>
                           <div className="grid gap-0.5">
                             <div className="font-medium">{member.name}</div>
-                            <div className="text-sm text-muted-foreground">
-                              {member.email}
-                            </div>
+                            <div className="text-sm text-muted-foreground">{member.email}</div>
                           </div>
                         </div>
                       </TableCell>
@@ -167,11 +165,7 @@ export default function PermissionsPage() {
                       <TableCell>
                         <DropdownMenu>
                           <DropdownMenuTrigger asChild>
-                            <Button
-                              aria-haspopup="true"
-                              size="icon"
-                              variant="ghost"
-                            >
+                            <Button aria-haspopup="true" size="icon" variant="ghost">
                               <MoreHorizontal className="h-4 w-4" />
                               <span className="sr-only">Toggle menu</span>
                             </Button>
@@ -185,28 +179,16 @@ export default function PermissionsPage() {
                               <DropdownMenuSubContent>
                                 <DropdownMenuRadioGroup
                                   value={member.role}
-                                  onValueChange={(newRole) =>
-                                    handleRoleChange(
-                                      member.id,
-                                      newRole as TeamMember['role']
-                                    )
-                                  }
+                                  onValueChange={(newRole) => handleRoleChange(member.id, newRole as TeamMember['role'])}
                                 >
                                   {roles.filter(r => r !== 'All').map((role) => (
-                                    <DropdownMenuRadioItem
-                                      key={role}
-                                      value={role}
-                                    >
-                                      {role}
-                                    </DropdownMenuRadioItem>
+                                    <DropdownMenuRadioItem key={role} value={role}>{role}</DropdownMenuRadioItem>
                                   ))}
                                 </DropdownMenuRadioGroup>
                               </DropdownMenuSubContent>
                             </DropdownMenuSub>
                             <DropdownMenuSeparator />
-                            <DropdownMenuItem className="text-destructive">
-                              Remove User
-                            </DropdownMenuItem>
+                            <DropdownMenuItem className="text-destructive">Remove User</DropdownMenuItem>
                           </DropdownMenuContent>
                         </DropdownMenu>
                       </TableCell>
@@ -214,9 +196,7 @@ export default function PermissionsPage() {
                   ))
                 ) : (
                   <TableRow>
-                    <TableCell colSpan={3} className="text-center">
-                      No members found.
-                    </TableCell>
+                    <TableCell colSpan={3} className="text-center">No members found.</TableCell>
                   </TableRow>
                 )}
               </TableBody>

@@ -1,0 +1,76 @@
+{
+  "entities": {
+    "VaultItem": {
+      "title": "VaultItem",
+      "description": "A secure credential or secret stored in the vault.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "type": {
+          "type": "string",
+          "enum": ["Password", "Secure Note", "Database", "API Key", "Credit Card", "Secret File"]
+        },
+        "name": { "type": "string" },
+        "user": { "type": "string" },
+        "lastModified": { "type": "string", "format": "date-time" },
+        "icon": { "type": "string" },
+        "strength": { "type": "string", "enum": ["Weak", "Fair", "Good", "Strong"] },
+        "password": { "type": "string" },
+        "note": { "type": "string" },
+        "apiKey": { "type": "string" },
+        "dbHost": { "type": "string" },
+        "dbPort": { "type": "number" },
+        "dbServiceId": { "type": "string" },
+        "cardNumber": { "type": "string" },
+        "cardExpiry": { "type": "string" },
+        "cardCvv": { "type": "string" }
+      },
+      "required": ["type", "name", "lastModified", "icon"]
+    },
+    "TeamMember": {
+      "title": "TeamMember",
+      "description": "A member of the organization with specific access roles.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "name": { "type": "string" },
+        "email": { "type": "string", "format": "email" },
+        "role": { "type": "string", "enum": ["Admin", "Manager", "User", "Read-only"] },
+        "avatarUrl": { "type": "string" }
+      },
+      "required": ["name", "email", "role"]
+    },
+    "AuditLog": {
+      "title": "AuditLog",
+      "description": "A record of an activity performed within the system.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "user": { "type": "string" },
+        "avatarUrl": { "type": "string" },
+        "action": { "type": "string" },
+        "details": { "type": "string" },
+        "date": { "type": "string", "format": "date-time" },
+        "ip": { "type": "string" }
+      },
+      "required": ["user", "action", "date"]
+    }
+  },
+  "auth": {
+    "providers": ["google.com", "password"]
+  },
+  "firestore": {
+    "/vaultItems/{itemId}": {
+      "schema": "#/entities/VaultItem",
+      "description": "Collection of all secure secrets in the organization."
+    },
+    "/teamMembers/{memberId}": {
+      "schema": "#/entities/TeamMember",
+      "description": "List of all team members and their permissions."
+    },
+    "/auditLogs/{logId}": {
+      "schema": "#/entities/AuditLog",
+      "description": "Historical logs of all security-related activities."
+    }
+  }
+}

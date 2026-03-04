@@ -1,8 +1,8 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import { Button } from '@/components/ui/button';
-import { type VaultItem } from '@/lib/data';
+import { type VaultItem, vaultItems as mockItems } from '@/lib/data';
 import { PlusCircle, Shield, KeyRound, AlertTriangle, Loader2 } from 'lucide-react';
 import {
   Card,
@@ -15,25 +15,29 @@ import { NewCredentialDialog } from '@/components/new-credential-dialog';
 import { Bar, BarChart, CartesianGrid, XAxis, Tooltip, ResponsiveContainer } from 'recharts';
 import { ChartContainer, ChartTooltipContent } from '@/components/ui/chart';
 import { GroupedVaultCard } from '@/components/grouped-vault-card';
-import { vaultService } from '@/lib/db-service';
+import { useFirestore, useCollection, useMemoFirebase } from '@/firebase';
+import { collection, addDoc, updateDoc, doc } from 'firebase/firestore';
+import { useToast } from '@/hooks/use-toast';
 
 export default function DashboardPage() {
-  const [items, setItems] = useState<VaultItem[]>([]);
-  const [loading, setLoading] = useState(true);
+  const firestore = useFirestore();
+  const { toast } = useToast();
+  
+  const vaultQuery = useMemoFirebase(() => {
+    if (!firestore) return null;
+    return collection(firestore, 'vaultItems');
+  }, [firestore]);
+
+  const { data: dbItems, loading } = useCollection<VaultItem>(vaultQuery);
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [dialogDefaultType, setDialogDefaultType] = useState<VaultItem['type'] | undefined>(undefined);
 
-  useEffect(() => {
-    const unsubscribe = vaultService.subscribeToItems((fetchedItems) => {
-      setItems(fetchedItems);
-      setLoading(false);
-    });
-    return () => unsubscribe();
-  }, []);
+  // Fallback to mock data if not connected or loading
+  const items = firestore ? dbItems : mockItems;
 
   const totalItems = items.length;
   const weakPasswords = items.filter(item => item.strength === 'Weak').length;
-  const sharedItems = 3; // Placeholder
+  const sharedItems = items.filter(item => item.user?.includes('Team') || item.user?.includes('Work')).length;
 
   const recentItems = [...items]
     .sort((a, b) => new Date(b.lastModified).getTime() - new Date(a.lastModified).getTime())
@@ -47,26 +51,29 @@ export default function DashboardPage() {
   ];
 
   const chartConfig = {
-    count: {
-      label: 'Count',
-    },
+    count: { label: 'Count' },
   };
 
   const handleAddCredential = async (newItem: Omit<VaultItem, 'id' | 'lastModified'>) => {
-    try {
-      await vaultService.addItem(newItem);
-    } catch (error) {
-      console.error('Error adding item:', error);
+    const lastModified = new Date().toISOString();
+    if (!firestore) {
+      toast({ title: 'Simulated Add', description: 'Item added locally for preview.' });
+      return;
     }
+    
+    addDoc(collection(firestore, 'vaultItems'), { ...newItem, lastModified })
+      .then(() => toast({ title: 'Success', description: 'Item saved to vault.' }))
+      .catch((e) => console.error('Add failed:', e));
   };
   
   const handleUpdateCredential = async (updatedItem: VaultItem) => {
-    try {
-      const { id, ...data } = updatedItem;
-      await vaultService.updateItem(id, data);
-    } catch (error) {
-      console.error('Error updating item:', error);
+    const lastModified = new Date().toISOString();
+    if (!firestore) {
+      toast({ title: 'Simulated Update', description: 'Changes would be saved to Firestore.' });
+      return;
     }
+    const { id, ...data } = updatedItem;
+    updateDoc(doc(firestore, 'vaultItems', id), { ...data, lastModified });
   };
 
   const handleOpenDialog = (type?: VaultItem['type']) => {
@@ -74,7 +81,7 @@ export default function DashboardPage() {
     setIsDialogOpen(true);
   }
 
-  if (loading) {
+  if (firestore && loading && dbItems.length === 0) {
     return (
       <div className="flex h-[50vh] items-center justify-center">
         <Loader2 className="h-8 w-8 animate-spin text-primary" />
@@ -135,22 +142,22 @@ export default function DashboardPage() {
           </CardHeader>
           <CardContent>
             <ChartContainer config={chartConfig} className="h-[200px] w-full">
-                <ResponsiveContainer width="100%" height={200}>
-                    <BarChart data={chartData} margin={{ top: 20, right: 20, bottom: 20, left: -10 }}>
-                        <CartesianGrid vertical={false} />
-                        <XAxis
-                        dataKey="strength"
-                        tickLine={false}
-                        tickMargin={10}
-                        axisLine={false}
-                        />
-                        <Tooltip
-                        cursor={false}
-                        content={<ChartTooltipContent indicator="dot" />}
-                        />
-                        <Bar dataKey="count" radius={4} />
-                    </BarChart>
-                </ResponsiveContainer>
+              <ResponsiveContainer width="100%" height={200}>
+                <BarChart data={chartData} margin={{ top: 20, right: 20, bottom: 20, left: -10 }}>
+                  <CartesianGrid vertical={false} />
+                  <XAxis
+                    dataKey="strength"
+                    tickLine={false}
+                    tickMargin={10}
+                    axisLine={false}
+                  />
+                  <Tooltip
+                    cursor={false}
+                    content={<ChartTooltipContent indicator="dot" />}
+                  />
+                  <Bar dataKey="count" radius={4} />
+                </BarChart>
+              </ResponsiveContainer>
             </ChartContainer>
           </CardContent>
         </Card>

@@ -1,41 +1,40 @@
 'use client';
 
-import { useState, useEffect } from 'react';
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
+import { 
+  Table, 
+  TableBody, 
+  TableCell, 
+  TableHead, 
+  TableHeader, 
+  TableRow 
 } from '@/components/ui/table';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Avatar, AvatarImage, AvatarFallback } from '@/components/ui/avatar';
-import { type AuditLog } from '@/lib/data';
+import { type AuditLog, auditLogs as mockLogs } from '@/lib/data';
 import { Badge } from '@/components/ui/badge';
 import { Shield, Loader2 } from 'lucide-react';
-import { auditService } from '@/lib/db-service';
+import { useFirestore, useCollection, useMemoFirebase } from '@/firebase';
+import { collection, query, orderBy, limit } from 'firebase/firestore';
 
 export default function AuditTrailPage() {
-  const [logs, setLogs] = useState<AuditLog[]>([]);
-  const [loading, setLoading] = useState(true);
+  const firestore = useFirestore();
+  
+  const auditQuery = useMemoFirebase(() => {
+    if (!firestore) return null;
+    return query(collection(firestore, 'auditLogs'), orderBy('date', 'desc'), limit(50));
+  }, [firestore]);
 
-  useEffect(() => {
-    const unsubscribe = auditService.subscribeToLogs((fetchedLogs) => {
-      setLogs(fetchedLogs);
-      setLoading(false);
-    });
-    return () => unsubscribe();
-  }, []);
+  const { data: dbLogs, loading } = useCollection<AuditLog>(auditQuery);
+  const logs = firestore ? dbLogs : mockLogs;
 
   const getActionBadgeVariant = (action: string) => {
     if (action.includes('Viewed')) return 'outline';
-    if (action.includes('Updated') || action.includes('Invited')) return 'secondary';
-    if (action.includes('Alert')) return 'destructive';
+    if (action.includes('Updated') || action.includes('Invited') || action.includes('Created')) return 'secondary';
+    if (action.includes('Alert') || action.includes('Breach')) return 'destructive';
     return 'default';
   };
 
-  if (loading) {
+  if (firestore && loading && dbLogs.length === 0) {
     return (
       <div className="flex h-[50vh] items-center justify-center">
         <Loader2 className="h-8 w-8 animate-spin text-primary" />
@@ -73,12 +72,12 @@ export default function AuditTrailPage() {
                 <TableRow key={log.id}>
                   <TableCell>
                     <div className="flex items-center gap-3">
-                       <Avatar>
-                          <AvatarImage src={log.user === 'System' ? undefined : log.avatarUrl} alt={log.user} />
-                          <AvatarFallback>
-                            {log.user === 'System' ? <Shield className="h-4 w-4" /> : log.user.charAt(0)}
-                          </AvatarFallback>
-                        </Avatar>
+                      <Avatar>
+                        <AvatarImage src={log.user === 'System' ? undefined : log.avatarUrl} alt={log.user} />
+                        <AvatarFallback>
+                          {log.user === 'System' ? <Shield className="h-4 w-4" /> : log.user.charAt(0)}
+                        </AvatarFallback>
+                      </Avatar>
                       <span className="font-medium">{log.user}</span>
                     </div>
                   </TableCell>
@@ -88,7 +87,7 @@ export default function AuditTrailPage() {
                     </Badge>
                   </TableCell>
                   <TableCell>{log.details}</TableCell>
-                  <TableCell>{log.date}</TableCell>
+                  <TableCell className="whitespace-nowrap">{log.date}</TableCell>
                   <TableCell className="font-mono text-xs">{log.ip}</TableCell>
                 </TableRow>
               ))}
