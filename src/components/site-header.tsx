@@ -24,7 +24,7 @@ import { useRouter } from 'next/navigation';
 export function SiteHeader() {
   const [mounted, setMounted] = useState(false);
   const { setTheme } = useTheme();
-  const { user, loading, role } = useAuthUser();
+  const { user, role } = useAuthUser();
   const auth = useAuth();
   const router = useRouter();
 
@@ -35,14 +35,17 @@ export function SiteHeader() {
   const handleLogout = async () => {
     if (auth) {
       await signOut(auth);
-      router.push('/login');
     }
+    // Always clear prototype session just in case
+    localStorage.removeItem('secure_pass_mock_user');
+    router.push('/login');
+    // Ensure state refreshes
+    if (!auth) window.location.reload();
   };
 
+  // Stable empty header for hydration match
   if (!mounted) {
-    return (
-      <header className="sticky top-0 z-10 flex h-16 items-center gap-4 border-b bg-background px-4 md:px-6" />
-    );
+    return <header className="sticky top-0 z-10 h-16 border-b bg-background" />;
   }
 
   return (

@@ -6,22 +6,30 @@ import { useAuth } from '../provider';
 
 /**
  * A hook that listens to the Firebase Auth state.
- * Safely handles cases where Firebase Auth might not be initialized.
+ * In Prototype Mode (no Firebase config), it checks local storage for a simulated session.
  */
 export function useUser() {
   const auth = useAuth();
-  const [user, setUser] = useState<User | null>(null);
+  const [user, setUser] = useState<any | null>(null);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    // If auth is null (e.g. config missing), just stop loading
     if (!auth) {
+      // Prototype Mode: Check for a simulated user session
+      const savedUser = typeof window !== 'undefined' ? localStorage.getItem('secure_pass_mock_user') : null;
+      if (savedUser) {
+        try {
+          setUser(JSON.parse(savedUser));
+        } catch (e) {
+          localStorage.removeItem('secure_pass_mock_user');
+        }
+      }
       setLoading(false);
       return;
     }
 
-    const unsubscribe = onAuthStateChanged(auth, (user) => {
-      setUser(user);
+    const unsubscribe = onAuthStateChanged(auth, (firebaseUser) => {
+      setUser(firebaseUser);
       setLoading(false);
     });
     

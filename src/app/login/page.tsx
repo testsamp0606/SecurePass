@@ -15,8 +15,9 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Card, CardContent, CardFooter, CardHeader } from '@/components/ui/card';
 import { Checkbox } from '@/components/ui/checkbox';
-import { Shield, Loader2, LogIn, UserPlus, KeyRound, ArrowLeft } from 'lucide-react';
+import { Shield, Loader2, LogIn, UserPlus, KeyRound, ArrowLeft, Info } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
+import { Alert, AlertDescription } from '@/components/ui/alert';
 
 type AuthMode = 'signin' | 'signup' | 'forgot';
 
@@ -41,18 +42,29 @@ export default function LoginPage() {
 
   const handleEmailAuth = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!auth) {
-      toast({ title: 'Auth Unavailable', description: 'Firebase is not configured.', variant: 'destructive' });
-      return;
-    }
 
-    if (mode === 'signup' && !agreedToTerms) {
-      toast({ title: 'Agreement Required', description: 'Please agree to the Terms and Privacy Policy.', variant: 'destructive' });
-      return;
-    }
-    
     setLoading(true);
     try {
+      if (!auth) {
+        // PROTOTYPE MODE: Simulate login if Firebase isn't configured
+        const mockUser = { 
+          uid: 'mock-admin', 
+          email: email, 
+          displayName: email.split('@')[0],
+          photoURL: `https://picsum.photos/seed/${email}/128/128`
+        };
+        localStorage.setItem('secure_pass_mock_user', JSON.stringify(mockUser));
+        toast({ title: 'Prototype Mode', description: 'Firebase keys missing. Logged in with simulated session.' });
+        window.location.reload();
+        return;
+      }
+
+      if (mode === 'signup' && !agreedToTerms) {
+        toast({ title: 'Agreement Required', description: 'Please agree to the Terms and Privacy Policy.', variant: 'destructive' });
+        setLoading(false);
+        return;
+      }
+      
       if (mode === 'signin') {
         await signInWithEmailAndPassword(auth, email, password);
         toast({ title: 'Welcome back!', description: 'Successfully logged in.' });
@@ -79,7 +91,20 @@ export default function LoginPage() {
   };
 
   const handleGoogleLogin = async () => {
-    if (!auth) return;
+    if (!auth) {
+        // Simulate Google login in prototype mode
+        const mockUser = { 
+            uid: 'mock-admin', 
+            email: 'google-user@example.com', 
+            displayName: 'Google Prototyper',
+            photoURL: 'https://picsum.photos/seed/google/128/128'
+        };
+        localStorage.setItem('secure_pass_mock_user', JSON.stringify(mockUser));
+        toast({ title: 'Prototype Mode', description: 'Simulated Google login successful.' });
+        window.location.reload();
+        return;
+    }
+
     setLoading(true);
     try {
       const provider = new GoogleAuthProvider();
@@ -125,6 +150,15 @@ export default function LoginPage() {
       <Card className="w-full max-w-md shadow-xl border-t-4 border-t-primary">
         <CardHeader className="p-6 pb-0" />
         <CardContent className="grid gap-4 p-6">
+          {!auth && (
+            <Alert className="mb-2 bg-amber-50 border-amber-200 text-amber-800 dark:bg-amber-950/30 dark:border-amber-900/50 dark:text-amber-200">
+                <Info className="h-4 w-4" />
+                <AlertDescription className="text-xs">
+                    Firebase configuration not detected. Running in <strong>Prototype Mode</strong>. You can log in with any credentials.
+                </AlertDescription>
+            </Alert>
+          )}
+
           <form onSubmit={handleEmailAuth} className="grid gap-4">
             <div className="grid gap-2">
               <Label htmlFor="email">Email</Label>

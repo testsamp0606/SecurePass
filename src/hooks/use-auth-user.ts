@@ -12,25 +12,25 @@ export function useAuthUser() {
   const { user, loading: authLoading } = useUser();
   const firestore = useFirestore();
 
+  // Handle Prototype Mode user specifically
+  const isMockUser = user?.uid === 'mock-admin';
+
   // We attempt to find the user's role in the teamMembers collection by their UID
-  // Note: In a production app, you might use email or custom claims,
-  // but for this MVP, we'll assume document IDs in teamMembers match UIDs or lookups are handled.
   const memberRef = useMemoFirebase(() => {
-    if (!firestore || !user) return null;
+    if (!firestore || !user || isMockUser) return null;
     return doc(firestore, 'teamMembers', user.uid);
-  }, [firestore, user]);
+  }, [firestore, user, isMockUser]);
 
   const { data: memberData, loading: memberLoading } = useDoc<TeamMember>(memberRef);
 
-  // If no document exists for the user yet, they default to 'User' role
-  // unless they are the first one or specifically designated.
-  const role = memberData?.role || 'User';
+  // If mock user, they are always Admin. Otherwise, default to User role.
+  const role = isMockUser ? 'Admin' : (memberData?.role || 'User');
   const isAdmin = role === 'Admin' || role === 'Manager';
 
   return {
     user,
     role,
     isAdmin,
-    loading: authLoading || (!!user && memberLoading),
+    loading: authLoading || (!!user && !isMockUser && memberLoading),
   };
 }
