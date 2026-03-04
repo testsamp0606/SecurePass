@@ -1,9 +1,9 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { Button } from '@/components/ui/button';
-import { vaultItems, type VaultItem } from '@/lib/data';
-import { PlusCircle } from 'lucide-react';
+import { type VaultItem } from '@/lib/data';
+import { PlusCircle, Loader2 } from 'lucide-react';
 import {
   Card,
   CardContent,
@@ -14,31 +14,40 @@ import {
 import { NewCredentialDialog } from '@/components/new-credential-dialog';
 import { useParams } from 'next/navigation';
 import { GroupedVaultCard } from '@/components/grouped-vault-card';
+import { vaultService } from '@/lib/db-service';
 
 export default function CategoryPage() {
-  const [items, setItems] = useState<VaultItem[]>(vaultItems);
+  const [items, setItems] = useState<VaultItem[]>([]);
+  const [loading, setLoading] = useState(true);
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const params = useParams();
   const type = decodeURIComponent(params.type as string) as VaultItem['type'];
 
-  const filteredItems = items.filter(
-    (item) => item.type === type
-  );
-  
+  useEffect(() => {
+    const unsubscribe = vaultService.subscribeToItemsByCategory(type, (fetchedItems) => {
+      setItems(fetchedItems);
+      setLoading(false);
+    });
+    return () => unsubscribe();
+  }, [type]);
+
   const [dialogDefaultType, setDialogDefaultType] = useState<VaultItem['type'] | undefined>(type);
 
-
-  const handleAddCredential = (newItem: Omit<VaultItem, 'id' | 'lastModified'>) => {
-    const newCredential: VaultItem = {
-      ...newItem,
-      id: (items.length + 1).toString(),
-      lastModified: 'Just now',
-    };
-    setItems(prevItems => [newCredential, ...prevItems]);
+  const handleAddCredential = async (newItem: Omit<VaultItem, 'id' | 'lastModified'>) => {
+    try {
+      await vaultService.addItem(newItem);
+    } catch (error) {
+      console.error('Error adding item:', error);
+    }
   };
   
-  const handleUpdateCredential = (updatedItem: VaultItem) => {
-    setItems(prevItems => prevItems.map(item => item.id === updatedItem.id ? { ...item, ...updatedItem, lastModified: 'Just now' } : item));
+  const handleUpdateCredential = async (updatedItem: VaultItem) => {
+    try {
+      const { id, ...data } = updatedItem;
+      await vaultService.updateItem(id, data);
+    } catch (error) {
+      console.error('Error updating item:', error);
+    }
   };
 
   const handleOpenDialog = (dialogType?: VaultItem['type']) => {
@@ -46,6 +55,13 @@ export default function CategoryPage() {
     setIsDialogOpen(true);
   }
 
+  if (loading) {
+    return (
+      <div className="flex h-[50vh] items-center justify-center">
+        <Loader2 className="h-8 w-8 animate-spin text-primary" />
+      </div>
+    );
+  }
 
   return (
     <div className="flex flex-col gap-8">
@@ -66,8 +82,8 @@ export default function CategoryPage() {
           </CardDescription>
         </CardHeader>
         <CardContent className="flex flex-col gap-4">
-          {filteredItems.length > 0 ? (
-            <GroupedVaultCard items={filteredItems} onAddAnother={handleOpenDialog} />
+          {items.length > 0 ? (
+            <GroupedVaultCard items={items} onAddAnother={handleOpenDialog} />
           ) : (
             <p className="text-muted-foreground">No items found in this category.</p>
           )}

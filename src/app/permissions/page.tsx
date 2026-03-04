@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import {
   Table,
   TableBody,
@@ -30,24 +30,34 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { Button } from '@/components/ui/button';
-import { MoreHorizontal, ShieldCheck, Search, Filter } from 'lucide-react';
-import { teamMembers, type TeamMember } from '@/lib/data';
+import { MoreHorizontal, ShieldCheck, Search, Filter, Loader2 } from 'lucide-react';
+import { type TeamMember } from '@/lib/data';
 import { Badge } from '@/components/ui/badge';
 import { Input } from '@/components/ui/input';
+import { teamService } from '@/lib/db-service';
 
 const roles = ['All', 'Admin', 'Manager', 'User', 'Read-only'];
 
 export default function PermissionsPage() {
-  const [members, setMembers] = useState<TeamMember[]>(teamMembers);
+  const [members, setMembers] = useState<TeamMember[]>([]);
+  const [loading, setLoading] = useState(true);
   const [searchTerm, setSearchTerm] = useState('');
   const [roleFilter, setRoleFilter] = useState('All');
 
-  const handleRoleChange = (memberId: string, newRole: TeamMember['role']) => {
-    setMembers(
-      members.map((member) =>
-        member.id === memberId ? { ...member, role: newRole } : member
-      )
-    );
+  useEffect(() => {
+    const unsubscribe = teamService.subscribeToMembers((fetchedMembers) => {
+      setMembers(fetchedMembers);
+      setLoading(false);
+    });
+    return () => unsubscribe();
+  }, []);
+
+  const handleRoleChange = async (memberId: string, newRole: TeamMember['role']) => {
+    try {
+      await teamService.updateMemberRole(memberId, newRole);
+    } catch (error) {
+      console.error('Error updating role:', error);
+    }
   };
 
   const filteredMembers = members
@@ -59,6 +69,14 @@ export default function PermissionsPage() {
       member.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
       member.email.toLowerCase().includes(searchTerm.toLowerCase())
     );
+
+  if (loading) {
+    return (
+      <div className="flex h-[50vh] items-center justify-center">
+        <Loader2 className="h-8 w-8 animate-spin text-primary" />
+      </div>
+    );
+  }
 
   return (
     <div className="flex flex-col gap-8">

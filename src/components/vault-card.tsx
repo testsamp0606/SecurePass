@@ -28,6 +28,7 @@ import { useToast } from '@/hooks/use-toast';
 import React from 'react';
 import { Progress } from './ui/progress';
 import Link from 'next/link';
+import { vaultService } from '@/lib/db-service';
 
 interface VaultCardProps {
   item: VaultItem;
@@ -38,20 +39,23 @@ interface VaultCardProps {
 export function VaultCard({ item, isGroupedHeader = false, onAddAnother }: VaultCardProps) {
   const { toast } = useToast();
 
-  const handleBreachCheck = (e: React.MouseEvent) => {
-    e.stopPropagation();
-    e.preventDefault();
-    toast({
-      title: 'Breach Scan Complete',
-      description: `No breaches found for "${item.name}".`,
-    });
-  };
-  
   const handleAddAnother = (e: React.MouseEvent) => {
     e.stopPropagation();
     e.preventDefault();
     if(onAddAnother) {
         onAddAnother(item.type);
+    }
+  }
+
+  const handleDelete = async (e: React.MouseEvent) => {
+    e.stopPropagation();
+    e.preventDefault();
+    try {
+      await vaultService.deleteItem(item.id);
+      toast({ title: 'Item deleted' });
+    } catch (error) {
+      console.error('Delete error:', error);
+      toast({ title: 'Failed to delete', variant: 'destructive' });
     }
   }
 
@@ -164,21 +168,15 @@ export function VaultCard({ item, isGroupedHeader = false, onAddAnother }: Vault
                 </Button>
               </DropdownMenuTrigger>
               <DropdownMenuContent align="end">
-                <DropdownMenuItem onSelect={(e) => { e.stopPropagation(); e.preventDefault(); /* Logic for view */ }}>
+                <DropdownMenuItem onSelect={(e) => { e.stopPropagation(); e.preventDefault(); /* Logic for view happens via link */ }}>
                   <Eye className="mr-2 h-4 w-4" />
                   View Secret
                 </DropdownMenuItem>
-                <DropdownMenuItem onSelect={(e) => { e.stopPropagation(); e.preventDefault(); /* Logic for edit */ }}>
+                <DropdownMenuItem onSelect={(e) => { e.stopPropagation(); e.preventDefault(); /* Logic for edit happens via Link/item page usually, but here just placeholder */ }}>
                   <Edit className="mr-2 h-4 w-4" />
                   Edit
                 </DropdownMenuItem>
-                <DropdownMenuItem onSelect={(e) => {
-                    e.stopPropagation();
-                    e.preventDefault();
-                    if (onAddAnother) {
-                        onAddAnother(item.type);
-                    }
-                }}>
+                <DropdownMenuItem onSelect={handleAddAnother}>
                     <PlusCircle className="mr-2 h-4 w-4" />
                     Add Another
                 </DropdownMenuItem>
@@ -194,7 +192,12 @@ export function VaultCard({ item, isGroupedHeader = false, onAddAnother }: Vault
                   Check for Breaches
                 </DropdownMenuItem>
                 <DropdownMenuSeparator />
-                <DropdownMenuItem className="text-destructive" onSelect={(e) => { e.stopPropagation(); e.preventDefault(); /* Logic for delete */ }}>
+                <DropdownMenuItem className="text-destructive" onSelect={(e) => {
+                  e.stopPropagation();
+                  e.preventDefault();
+                  vaultService.deleteItem(item.id);
+                  toast({ title: 'Item deleted' });
+                }}>
                   <Trash2 className="mr-2 h-4 w-4" />
                   Delete
                 </DropdownMenuItem>

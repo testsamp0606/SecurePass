@@ -1,3 +1,6 @@
+'use client';
+
+import { useState, useEffect } from 'react';
 import {
   Table,
   TableBody,
@@ -8,17 +11,37 @@ import {
 } from '@/components/ui/table';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Avatar, AvatarImage, AvatarFallback } from '@/components/ui/avatar';
-import { auditLogs } from '@/lib/data';
+import { type AuditLog } from '@/lib/data';
 import { Badge } from '@/components/ui/badge';
-import { Shield } from 'lucide-react';
+import { Shield, Loader2 } from 'lucide-react';
+import { auditService } from '@/lib/db-service';
 
 export default function AuditTrailPage() {
+  const [logs, setLogs] = useState<AuditLog[]>([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    const unsubscribe = auditService.subscribeToLogs((fetchedLogs) => {
+      setLogs(fetchedLogs);
+      setLoading(false);
+    });
+    return () => unsubscribe();
+  }, []);
+
   const getActionBadgeVariant = (action: string) => {
     if (action.includes('Viewed')) return 'outline';
     if (action.includes('Updated') || action.includes('Invited')) return 'secondary';
     if (action.includes('Alert')) return 'destructive';
     return 'default';
   };
+
+  if (loading) {
+    return (
+      <div className="flex h-[50vh] items-center justify-center">
+        <Loader2 className="h-8 w-8 animate-spin text-primary" />
+      </div>
+    );
+  }
   
   return (
     <div className="flex flex-col gap-8">
@@ -46,7 +69,7 @@ export default function AuditTrailPage() {
               </TableRow>
             </TableHeader>
             <TableBody>
-              {auditLogs.map((log) => (
+              {logs.map((log) => (
                 <TableRow key={log.id}>
                   <TableCell>
                     <div className="flex items-center gap-3">

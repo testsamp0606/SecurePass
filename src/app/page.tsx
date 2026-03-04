@@ -1,9 +1,9 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { Button } from '@/components/ui/button';
-import { vaultItems, type VaultItem } from '@/lib/data';
-import { PlusCircle, Shield, KeyRound, AlertTriangle } from 'lucide-react';
+import { type VaultItem } from '@/lib/data';
+import { PlusCircle, Shield, KeyRound, AlertTriangle, Loader2 } from 'lucide-react';
 import {
   Card,
   CardContent,
@@ -15,24 +15,21 @@ import { NewCredentialDialog } from '@/components/new-credential-dialog';
 import { Bar, BarChart, CartesianGrid, XAxis, Tooltip, ResponsiveContainer } from 'recharts';
 import { ChartContainer, ChartTooltipContent } from '@/components/ui/chart';
 import { GroupedVaultCard } from '@/components/grouped-vault-card';
-
-const chartData = [
-  { strength: 'Weak', count: vaultItems.filter(item => item.strength === 'Weak').length, fill: 'hsl(var(--destructive))' },
-  { strength: 'Fair', count: vaultItems.filter(item => item.strength === 'Fair').length, fill: 'hsl(var(--primary) / 0.7)' },
-  { strength: 'Good', count: vaultItems.filter(item => item.strength === 'Good').length, fill: 'hsl(var(--primary) / 0.5)' },
-  { strength: 'Strong', count: vaultItems.filter(item => item.strength === 'Strong').length, fill: 'hsl(var(--primary))' },
-];
-
-const chartConfig = {
-  count: {
-    label: 'Count',
-  },
-};
+import { vaultService } from '@/lib/db-service';
 
 export default function DashboardPage() {
-  const [items, setItems] = useState<VaultItem[]>(vaultItems);
+  const [items, setItems] = useState<VaultItem[]>([]);
+  const [loading, setLoading] = useState(true);
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [dialogDefaultType, setDialogDefaultType] = useState<VaultItem['type'] | undefined>(undefined);
+
+  useEffect(() => {
+    const unsubscribe = vaultService.subscribeToItems((fetchedItems) => {
+      setItems(fetchedItems);
+      setLoading(false);
+    });
+    return () => unsubscribe();
+  }, []);
 
   const totalItems = items.length;
   const weakPasswords = items.filter(item => item.strength === 'Weak').length;
@@ -42,17 +39,34 @@ export default function DashboardPage() {
     .sort((a, b) => new Date(b.lastModified).getTime() - new Date(a.lastModified).getTime())
     .slice(0, 5);
 
-  const handleAddCredential = (newItem: Omit<VaultItem, 'id' | 'lastModified'>) => {
-    const newCredential: VaultItem = {
-      ...newItem,
-      id: (items.length + 1).toString(),
-      lastModified: new Date().toISOString(),
-    };
-    setItems(prevItems => [newCredential, ...prevItems]);
+  const chartData = [
+    { strength: 'Weak', count: items.filter(item => item.strength === 'Weak').length, fill: 'hsl(var(--destructive))' },
+    { strength: 'Fair', count: items.filter(item => item.strength === 'Fair').length, fill: 'hsl(var(--primary) / 0.7)' },
+    { strength: 'Good', count: items.filter(item => item.strength === 'Good').length, fill: 'hsl(var(--primary) / 0.5)' },
+    { strength: 'Strong', count: items.filter(item => item.strength === 'Strong').length, fill: 'hsl(var(--primary))' },
+  ];
+
+  const chartConfig = {
+    count: {
+      label: 'Count',
+    },
+  };
+
+  const handleAddCredential = async (newItem: Omit<VaultItem, 'id' | 'lastModified'>) => {
+    try {
+      await vaultService.addItem(newItem);
+    } catch (error) {
+      console.error('Error adding item:', error);
+    }
   };
   
-  const handleUpdateCredential = (updatedItem: VaultItem) => {
-    setItems(prevItems => prevItems.map(item => item.id === updatedItem.id ? { ...item, ...updatedItem, lastModified: 'Just now' } : item));
+  const handleUpdateCredential = async (updatedItem: VaultItem) => {
+    try {
+      const { id, ...data } = updatedItem;
+      await vaultService.updateItem(id, data);
+    } catch (error) {
+      console.error('Error updating item:', error);
+    }
   };
 
   const handleOpenDialog = (type?: VaultItem['type']) => {
@@ -60,6 +74,13 @@ export default function DashboardPage() {
     setIsDialogOpen(true);
   }
 
+  if (loading) {
+    return (
+      <div className="flex h-[50vh] items-center justify-center">
+        <Loader2 className="h-8 w-8 animate-spin text-primary" />
+      </div>
+    );
+  }
 
   return (
     <div className="flex flex-col gap-8">

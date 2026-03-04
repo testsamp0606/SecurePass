@@ -1,40 +1,76 @@
 'use client';
 
 import { useParams, useRouter } from 'next/navigation';
-import { vaultItems, iconMap, type VaultItem } from '@/lib/data';
+import { iconMap, type VaultItem } from '@/lib/data';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { ArrowLeft, Edit, Trash2, Eye, EyeOff, Copy, Wifi } from 'lucide-react';
+import { ArrowLeft, Edit, Trash2, Eye, EyeOff, Copy, Wifi, Loader2 } from 'lucide-react';
 import Link from 'next/link';
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useToast } from '@/hooks/use-toast';
-import { Separator } from '@/components/ui/separator';
 import { NewCredentialDialog } from '@/components/new-credential-dialog';
+import { vaultService } from '@/lib/db-service';
 
 export default function ItemDetailPage() {
   const params = useParams();
   const router = useRouter();
   const id = params.id as string;
+  const { toast } = useToast();
   
-  // This state management would ideally be in a global store (like Context or Zustand)
-  // For simplicity, we are managing a local version of items.
-  const [items, setItems] = useState<VaultItem[]>(vaultItems);
-  const item = items.find((i) => i.id === id);
-
+  const [item, setItem] = useState<VaultItem | null>(null);
+  const [loading, setLoading] = useState(true);
   const [visibility, setVisibility] = useState({
     password: false,
     apiKey: false,
     cvv: false,
   });
   const [isEditDialogOpen, setIsEditDialogOpen] = useState(false);
-  const { toast } = useToast();
-  
-  const handleUpdateCredential = (updatedItem: VaultItem) => {
-    const newItems = items.map(i => i.id === updatedItem.id ? { ...i, ...updatedItem, lastModified: 'Just now' } : i);
-    setItems(newItems);
-    // Note: In a real app, this would also trigger a save to a persistent backend.
-    // For now, we are just updating the local state.
+
+  useEffect(() => {
+    const fetchItem = async () => {
+      try {
+        const data = await vaultService.getItem(id);
+        setItem(data);
+      } catch (error) {
+        console.error('Error fetching item:', error);
+      } finally {
+        setLoading(false);
+      }
+    };
+    fetchItem();
+  }, [id]);
+
+  const handleUpdateCredential = async (updatedItem: VaultItem) => {
+    try {
+      const { id, ...data } = updatedItem;
+      await vaultService.updateItem(id, data);
+      setItem(updatedItem);
+      toast({ title: 'Credential updated successfully' });
+    } catch (error) {
+      console.error('Error updating:', error);
+      toast({ title: 'Failed to update', variant: 'destructive' });
+    }
   };
+
+  const handleDelete = async () => {
+    if (!item) return;
+    try {
+      await vaultService.deleteItem(item.id);
+      toast({ title: 'Credential deleted' });
+      router.push('/');
+    } catch (error) {
+      console.error('Error deleting:', error);
+      toast({ title: 'Failed to delete', variant: 'destructive' });
+    }
+  };
+
+  if (loading) {
+    return (
+      <div className="flex h-[50vh] items-center justify-center">
+        <Loader2 className="h-8 w-8 animate-spin text-primary" />
+      </div>
+    );
+  }
 
   if (!item) {
     return (
@@ -199,7 +235,7 @@ export default function ItemDetailPage() {
                   <Button variant="outline" onClick={() => setIsEditDialogOpen(true)}>
                       <Edit className="mr-2 h-4 w-4" /> Edit
                   </Button>
-                  <Button variant="destructive">
+                  <Button variant="destructive" onClick={handleDelete}>
                       <Trash2 className="mr-2 h-4 w-4" /> Delete
                   </Button>
               </div>
