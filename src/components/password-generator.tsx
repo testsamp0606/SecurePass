@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useMemo } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -19,29 +19,36 @@ import { useToast } from '@/hooks/use-toast';
 
 export function PasswordGenerator() {
   const [length, setLength] = useState(16);
+  const [includeLowercase, setIncludeLowercase] = useState(true);
   const [includeUppercase, setIncludeUppercase] = useState(true);
   const [includeNumbers, setIncludeNumbers] = useState(true);
   const [includeSymbols, setIncludeSymbols] = useState(true);
   const [password, setPassword] = useState('');
   const { toast } = useToast();
 
-  const generatePassword = () => {
+  const generatePassword = useCallback(() => {
     const lower = 'abcdefghijklmnopqrstuvwxyz';
     const upper = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
     const numbers = '0123456789';
     const symbols = '!@#$%^&*()_+-=[]{}|;:,.<>?';
 
-    let charset = lower;
+    let charset = '';
+    if (includeLowercase) charset += lower;
     if (includeUppercase) charset += upper;
     if (includeNumbers) charset += numbers;
     if (includeSymbols) charset += symbols;
     
+    if (charset === '') {
+      setPassword('');
+      return;
+    }
+
     let newPassword = '';
     for (let i = 0; i < length; i++) {
       newPassword += charset.charAt(Math.floor(Math.random() * charset.length));
     }
     setPassword(newPassword);
-  };
+  }, [length, includeLowercase, includeUppercase, includeNumbers, includeSymbols]);
 
   const handleCopy = () => {
     if (!password) return;
@@ -52,7 +59,18 @@ export function PasswordGenerator() {
     });
   };
 
-  useMemo(generatePassword, [length, includeUppercase, includeNumbers, includeSymbols]);
+  useEffect(() => {
+    generatePassword();
+  }, [generatePassword]);
+
+  const handleLengthChange = (val: string) => {
+    const num = parseInt(val, 10);
+    if (isNaN(num)) {
+      setLength(1);
+    } else {
+      setLength(Math.min(49, Math.max(1, num)));
+    }
+  };
 
   return (
     <Card className="max-w-md">
@@ -82,13 +100,20 @@ export function PasswordGenerator() {
 
         <div className="space-y-4">
           <div className="flex items-center justify-between">
-            <Label htmlFor="length">Password Length</Label>
-            <span className="text-sm font-medium">{length}</span>
+            <Label htmlFor="length">Password Length (1-49)</Label>
+            <Input
+              type="number"
+              className="w-20 text-right"
+              value={length}
+              min={1}
+              max={49}
+              onChange={(e) => handleLengthChange(e.target.value)}
+            />
           </div>
           <Slider
             id="length"
-            min={8}
-            max={64}
+            min={1}
+            max={49}
             step={1}
             value={[length]}
             onValueChange={(value) => setLength(value[0])}
@@ -96,6 +121,14 @@ export function PasswordGenerator() {
         </div>
 
         <div className="space-y-2">
+          <div className="flex items-center justify-between">
+            <Label htmlFor="lowercase">Include Lowercase</Label>
+            <Switch
+              id="lowercase"
+              checked={includeLowercase}
+              onCheckedChange={setIncludeLowercase}
+            />
+          </div>
           <div className="flex items-center justify-between">
             <Label htmlFor="uppercase">Include Uppercase</Label>
             <Switch
