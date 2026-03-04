@@ -13,7 +13,8 @@ import { useAuth, useUser } from '@/firebase';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardContent, CardFooter, CardHeader } from '@/components/ui/card';
+import { Checkbox } from '@/components/ui/checkbox';
 import { Shield, Loader2, LogIn, UserPlus, KeyRound, ArrowLeft } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 
@@ -25,6 +26,7 @@ export default function LoginPage() {
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
   const [loading, setLoading] = useState(false);
+  const [agreedToTerms, setAgreedToTerms] = useState(false);
   
   const auth = useAuth();
   const { user, loading: authLoading } = useUser();
@@ -41,6 +43,11 @@ export default function LoginPage() {
     e.preventDefault();
     if (!auth) {
       toast({ title: 'Auth Unavailable', description: 'Firebase is not configured.', variant: 'destructive' });
+      return;
+    }
+
+    if (mode === 'signup' && !agreedToTerms) {
+      toast({ title: 'Agreement Required', description: 'Please agree to the Terms and Privacy Policy.', variant: 'destructive' });
       return;
     }
     
@@ -97,16 +104,10 @@ export default function LoginPage() {
     );
   }
 
-  const titles = {
-    signin: 'Sign In',
+  const buttonLabels = {
+    signin: 'Login',
     signup: 'Create Account',
     forgot: 'Reset Password'
-  };
-
-  const descriptions = {
-    signin: 'Enter your credentials to access your secure vault',
-    signup: 'Join Secure Pass to manage your secrets safely',
-    forgot: 'Enter your email to receive a recovery link'
   };
 
   return (
@@ -122,13 +123,8 @@ export default function LoginPage() {
       </div>
 
       <Card className="w-full max-w-md shadow-xl border-t-4 border-t-primary">
-        <CardHeader className="space-y-1 text-center">
-          <CardTitle className="font-headline text-3xl font-bold">{titles[mode]}</CardTitle>
-          <CardDescription>
-            {descriptions[mode]}
-          </CardDescription>
-        </CardHeader>
-        <CardContent className="grid gap-4">
+        <CardHeader className="p-6 pb-0" />
+        <CardContent className="grid gap-4 p-6">
           <form onSubmit={handleEmailAuth} className="grid gap-4">
             <div className="grid gap-2">
               <Label htmlFor="email">Email</Label>
@@ -168,19 +164,37 @@ export default function LoginPage() {
             )}
 
             {mode === 'signup' && (
-              <div className="grid gap-2">
-                <Label htmlFor="confirmPassword">Confirm Password</Label>
-                <Input 
-                  id="confirmPassword" 
-                  type="password" 
-                  value={confirmPassword}
-                  onChange={(e) => setConfirmPassword(e.target.value)}
-                  required 
-                />
-              </div>
+              <>
+                <div className="grid gap-2">
+                  <Label htmlFor="confirmPassword">Confirm Password</Label>
+                  <Input 
+                    id="confirmPassword" 
+                    type="password" 
+                    value={confirmPassword}
+                    onChange={(e) => setConfirmPassword(e.target.value)}
+                    required 
+                  />
+                </div>
+                <div className="flex items-start space-x-2 mt-2">
+                  <Checkbox 
+                    id="terms" 
+                    checked={agreedToTerms}
+                    onCheckedChange={(checked) => setAgreedToTerms(checked === true)}
+                    required 
+                  />
+                  <div className="grid gap-1.5 leading-none">
+                    <label
+                      htmlFor="terms"
+                      className="text-xs font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70"
+                    >
+                      I agree to the <Button variant="link" className="h-auto p-0 text-xs text-primary font-bold">Terms of Service</Button> and <Button variant="link" className="h-auto p-0 text-xs text-primary font-bold">Privacy Policy</Button>
+                    </label>
+                  </div>
+                </div>
+              </>
             )}
 
-            <Button type="submit" className="w-full" disabled={loading}>
+            <Button type="submit" className="w-full mt-2" disabled={loading}>
               {loading ? (
                 <Loader2 className="mr-2 h-4 w-4 animate-spin" />
               ) : (
@@ -188,7 +202,7 @@ export default function LoginPage() {
                   {mode === 'signin' && <LogIn className="mr-2 h-4 w-4" />}
                   {mode === 'signup' && <UserPlus className="mr-2 h-4 w-4" />}
                   {mode === 'forgot' && <KeyRound className="mr-2 h-4 w-4" />}
-                  {titles[mode]}
+                  {buttonLabels[mode]}
                 </>
               )}
             </Button>
@@ -197,7 +211,7 @@ export default function LoginPage() {
           {mode === 'forgot' && (
             <Button variant="ghost" className="w-full" onClick={() => setMode('signin')}>
               <ArrowLeft className="mr-2 h-4 w-4" />
-              Back to Sign In
+              Back to Login
             </Button>
           )}
 
@@ -222,25 +236,22 @@ export default function LoginPage() {
             </>
           )}
         </CardContent>
-        <CardFooter className="flex flex-col">
+        <CardFooter className="flex flex-col p-6 pt-0">
           {mode === 'signin' ? (
-            <p className="mt-2 text-center text-sm text-muted-foreground">
+            <p className="text-center text-sm text-muted-foreground">
               Don&apos;t have an account?{' '}
               <Button variant="link" className="p-0 h-auto font-semibold" onClick={() => setMode('signup')}>
-                Sign up
+                Create Account
               </Button>
             </p>
           ) : mode === 'signup' ? (
-            <p className="mt-2 text-center text-sm text-muted-foreground">
+            <p className="text-center text-sm text-muted-foreground">
               Already have an account?{' '}
               <Button variant="link" className="p-0 h-auto font-semibold" onClick={() => setMode('signin')}>
-                Sign in
+                Login
               </Button>
             </p>
           ) : null}
-          <p className="mt-4 text-center text-xs text-muted-foreground">
-            By clicking continue, you agree to our Terms of Service and Privacy Policy.
-          </p>
         </CardFooter>
       </Card>
     </div>
